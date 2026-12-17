@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="en">
+<html lang="en"><head>
   <meta charset="utf-8" /><meta
     name="viewport"
     content="width=device-width,initial-scale=1"
-  /><title>Grade 2 English Learning Center</title
+  /><title>BrightPath English Academy | Grade 2</title
   ><style>
     body {
       font: 18px system-ui;
@@ -83,20 +83,32 @@
         display: none;
       }
     }
-  </style>
-  <main>
+  
+    body{background:#eef4fa;font-family:system-ui,sans-serif}
+    header,section{border:3px solid #fff;box-shadow:0 6px 22px #33415515} header{background:#ffffff} h1{color:#6941c6;font-size:clamp(25px,5vw,38px)}
+    button{background:#6941c6;border:0;font-weight:700;min-height:48px} button.active{background:#087f70} button:hover{filter:brightness(1.1)}
+    nav{gap:4px;margin-bottom:16px} nav button{flex:1 0 95px} input,textarea,select{background:#f8fbff;border:2px solid #b9c9e5} input:focus,textarea:focus,select:focus{outline:3px solid #fbbf24;outline-offset:2px}
+    .spelling-word{color:#6941c6;font-size:22px} .spelling-row{background:#f5f0ff;padding:10px;border-radius:14px;gap:8px} .spelling-row label{font-size:14px} .spelling-row input{font-size:18px;padding:8px}
+    progress{height:22px;accent-color:#16a34a;border-radius:20px;overflow:hidden} progress::-webkit-progress-bar{background:#e2e8f0;border-radius:20px} progress::-webkit-progress-value{background:linear-gradient(90deg,#34d399,#16a34a);border-radius:20px;transition:width .25s}
+    .live{position:sticky;top:0;z-index:2;background:#fff;border:2px solid #c4b5fd;border-radius:16px;padding:12px;margin:0 0 16px;box-shadow:0 4px 12px #33415515} .live p{margin:4px 0;font-weight:700} .muted{font-size:14px;color:#475569} #check{width:100%;margin:20px 0 0;background:#087f70} #result{font-weight:700} #questions>label{padding:12px;background:#f8fafc;border-radius:12px} @media(max-width:480px){main{padding:10px} header,section{padding:14px}.spelling-row{padding:6px;gap:5px}.spelling-row input{font-size:16px;padding:6px}}
+  
+.adventure{position:relative;overflow:hidden;height:150px;border-radius:18px;background:linear-gradient(#b8eaff 0 57%,#9de18b 57% 82%,#8bd9fa 82%);margin:14px 0}.adventure button{position:absolute;background:transparent;padding:0;margin:0;font-size:30px;min-height:40px;filter:none;animation:bob 2s ease-in-out infinite;line-height:1}.adventure button:hover{scale:1.2}.adventure .plane{top:4px;left:0;animation:fly 14s linear infinite}.adventure .bird{top:25px;left:48%;animation:bob 1s infinite}.adventure .car{top:75px;left:0;animation:drive 12s linear infinite}.adventure .truck{top:75px;right:5%;animation:bob 2s infinite}.adventure .boat{bottom:0;left:40%;animation:bob 2s infinite}.adventure .animal{top:45px}.adventure .boots{top:83px;left:45%}.adventure.paused button{animation-play-state:paused}.race{position:relative;height:32px;margin:4px 14px;background:linear-gradient(#dbeafe,#dbeafe) center/100% 5px no-repeat}.race span{position:absolute;left:0;transform:translateX(-50%);transition:left .35s;font-size:25px}.race:after{content:'🏁';position:absolute;right:-15px;top:0;z-index:0}.motion-toggle{font-size:14px;min-height:40px}.toy-message{min-height:1.5em;color:#6941c6;font-weight:700}.celebrate{animation:pop .45s ease}@keyframes bob{50%{transform:translateY(-7px)}}@keyframes fly{from{left:-45px}to{left:100%}}@keyframes drive{from{left:-45px}to{left:100%}}@keyframes pop{50%{transform:scale(1.04)}}@media(prefers-reduced-motion:reduce){.adventure button,.celebrate{animation:none!important}.race span{transition:none}}@media print{.adventure,.race,.motion-toggle,.toy-message{display:none}.live{position:static}}
+
+:root{--ink:#172b4d;--brand:#2548a5;--line:#dce5f2}*{box-sizing:border-box}body{background:#f1f5fb;color:var(--ink);font-size:17px}main{max-width:1240px;padding:24px}header,section{border:1px solid var(--line);box-shadow:0 4px 18px #172b4d08;border-radius:20px}h1{color:var(--ink);margin:8px 0;font-size:clamp(28px,4vw,42px)}h2{font-size:28px;margin-top:0}button{background:var(--brand)}button:focus-visible{outline:3px solid #e89b19;outline-offset:3px}nav button{margin:0;text-align:left;background:white;color:var(--ink);border:1px solid var(--line)}nav button.active{background:var(--brand);color:white}nav{gap:8px}.brandbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px;font-weight:800}.brandbar small{font-weight:500;color:#536580}.workspace{display:grid;grid-template-columns:230px minmax(0,1fr);gap:20px;align-items:start}.sidebar{position:sticky;top:16px}.sidebar nav{display:grid}.sidebar h2{font-size:18px}.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0}.metric{background:#f3f6fc;border:1px solid var(--line);padding:16px;border-radius:14px}.metric strong{display:block;font-size:30px;color:var(--brand)}.metric small{color:#435675}.live{top:8px;border:1px solid var(--line)}.adventure{height:165px}.spelling-row{background:#f1f5fc}.spelling-word{color:var(--brand)}#questions>label{border:1px solid var(--line)}.actions{display:flex;flex-wrap:wrap;gap:8px}.actions button{font-size:14px}.skip{position:absolute;left:-9999px}.skip:focus{position:static}.report{margin-top:12px;font-size:14px}.report table{width:100%;border-collapse:collapse}.report td,.report th{padding:9px;text-align:left;border-bottom:1px solid var(--line)}.report th{color:#435675}#storageStatus{color:#435675}.adventure button{min-width:44px;min-height:44px}.spelling-row small{overflow-wrap:anywhere}.footer{padding:16px 0;color:#536580}textarea{min-height:90px} @media(max-width:760px){main{padding:12px}.workspace{grid-template-columns:1fr;gap:8px}.sidebar{position:static}.sidebar nav{display:flex}.sidebar nav button{flex:1 0 90px;text-align:center}.metrics{gap:6px}.metric{padding:10px}.metric strong{font-size:24px}.metric small{font-size:12px}.brandbar{font-size:14px}.live{top:0}.report{overflow-x:auto}}@media print{.workspace{display:block}.sidebar,.brandbar,.actions,.live{display:none}header,section{box-shadow:none}}
+</style></head><body>
+  <a class="skip" href="#lesson">Skip to lesson</a><main><div class="brandbar"><span>📘 BrightPath English Academy</span><small>Grade 2 · Learning workspace</small></div>
     <header>
       <small>GRADE 2 • WEEK 1</small>
-      <h1>📚 English Learning Center</h1>
-      <p>Learn a little every day!</p>
+      <h1>My learning adventure</h1>
+      <p>Learn a little every day!</p><div class="adventure" id="adventure" aria-label="Animated playground"><button type="button" class="plane" aria-label="Airplane" data-toy="Airplane">✈️</button><button type="button" class="bird" aria-label="Bird" data-toy="Bird">🐦</button><button type="button" class="car" aria-label="Car" data-toy="Car">🚗</button><button type="button" class="truck" aria-label="Pickup truck" data-toy="Pickup truck">🛻</button><button type="button" class="boat" aria-label="Boat" data-toy="Boat">⛵</button><button type="button" class="animal" style="left:12%" aria-label="Goat" data-toy="Goat">🐐</button><button type="button" class="animal" style="left:33%" aria-label="Dog" data-toy="Dog">🐕</button><button type="button" class="animal" style="left:68%" aria-label="Cat" data-toy="Cat">🐈</button><button type="button" class="boots" aria-label="Boots" data-toy="Boots">🥾</button></div><button type="button" class="motion-toggle" id="motion">Pause animations</button><p class="toy-message" id="toyMessage" aria-live="polite">Tap an animal or vehicle to learn its name!</p>
       <label
         >Student nickname<input id="student" placeholder="Type your nickname"
       /></label>
-      <p id="progressText"></p>
-      <progress id="progress" max="7" value="0"></progress>
-    </header>
-    <nav id="nav"></nav>
-    <section id="lesson"></section>
+      <div class="metrics"><div class="metric"><small>Weekly progress</small><strong id="weekMetric">0%</strong></div><div class="metric"><small>Lessons completed</small><strong id="lessonMetric">0/7</strong></div><div class="metric"><small>Correct answers</small><strong id="correctMetric">0</strong></div></div><p id="progressText"></p><p id="completedLessons" aria-live="polite"></p>
+      <progress id="progress" aria-label="Weekly progress" max="7" value="0"></progress>
+    <details class="report"><summary>Parent progress report</summary><div id="report"></div><div class="actions"><button id="export" type="button">Export report (CSV)</button><button id="print" type="button">Print report / lesson</button></div></details><small id="storageStatus" role="status"></small></header>
+    <div class="workspace"><aside class="sidebar"><h2>Weekly lessons</h2><nav id="nav" aria-label="Weekly lessons"></nav></aside><div><div class="live"><p id="dailyText" aria-live="polite"></p><progress id="dailyProgress" max="100" value="0" aria-label="Today’s progress"></progress><div class="race" aria-hidden="true"><span id="raceCar">🚙</span></div><p class="muted" id="encourage"></p></div>
+    <section id="lesson" tabindex="-1"></section></div></div>
     <small
       >Answers are saved on this browser when local storage is available.
       Writing activities need a parent's review.</small
@@ -304,8 +316,8 @@
     student.value = store.last || "";
     function save() {
       try {
-        localStorage.setItem("grade2week1", JSON.stringify(store));
-      } catch {}
+        localStorage.setItem("grade2week1", JSON.stringify(store)); document.getElementById("storageStatus").textContent="Progress saved on this device.";
+      } catch {document.getElementById("storageStatus").textContent="Browser storage unavailable. Progress may be lost when you close this page.";}
     }
     function profile() {
       let k = "student:" + student.value.trim().toLowerCase();
@@ -322,8 +334,8 @@
       document.getElementById("nav").replaceChildren(
         ...days.map((x, i) => {
           let b = document.createElement("button");
-          b.textContent = x.name + (p.done[i] ? " ✓" : "");
-          b.className = i === day ? "active" : "";
+          b.textContent = x.name + (p.done[i] ? " (Done)" : "");
+          b.className = i === day ? "active" : ""; if(i===day)b.setAttribute("aria-current","page");
           b.onclick = () => {
             day = i;
             render();
@@ -356,6 +368,8 @@
         el.oninput = () => {
           p.answers[key] = el.value;
           delete p.done[day];
+          f.textContent = "";
+          document.getElementById("result").textContent = "";
           save();
           update();
         };
@@ -401,7 +415,7 @@
               : a.toLowerCase() === x.a.toLowerCase();
             if (ok) correct++;
             f.textContent = ok
-              ? "✓ Great job!"
+              ? "Correct!"
               : a
                 ? "Try again!"
                 : "Please answer.";
@@ -419,7 +433,7 @@
         document.getElementById("result").textContent =
           (total ? "Score: " + correct + " / " + total + ". " : "") +
           (filled === d.qs.length && correct === total
-            ? "All activities answered! ⭐"
+            ? "All activities answered!"
             : "Keep practicing!") +
           (d.qs.some((x) => !x.a)
             ? " Written answers need parent review."
@@ -428,11 +442,29 @@
       update();
     }
     function update() {
-      let n = Object.keys(profile().done).length;
-      document.getElementById("progress").value = n;
-      document.getElementById("progressText").textContent =
-        n + " of 7 days completed";
+      const p=profile();
+      const count=(d,j)=>d.qs.filter((x,i)=>(p.answers[j+"-"+i]||"").trim()).length;
+      const total=days.reduce((n,d)=>n+d.qs.length,0);
+      const answered=days.reduce((n,d,j)=>n+count(d,j),0);
+      const n=days.filter((d,j)=>p.done[j]).length;
+      const daily=count(days[day],day), max=days[day].qs.length;
+      const pct=Math.round(100*daily/max), week=Math.round(100*answered/total);
+      document.getElementById('weekMetric').textContent=week+'%';document.getElementById('lessonMetric').textContent=n+'/7';
+      const stats=days.map((d,j)=>{let correct=0,graded=0;d.qs.forEach((x,i)=>{if(x.a){graded++;let a=(p.answers[j+'-'+i]||'').trim();if(x.strict?a===x.a:a.toLowerCase()===x.a.toLowerCase())correct++}});return {day:d.name,answered:count(d,j),total:d.qs.length,correct,graded,done:!!p.done[j]}});
+      document.getElementById('correctMetric').textContent=stats.reduce((a,b)=>a+b.correct,0);
+      document.getElementById('report').innerHTML='<table><thead><tr><th>Lesson</th><th>Answered</th><th>Correct</th><th>Status</th></tr></thead><tbody>'+stats.map(x=>`<tr><td>${x.day}</td><td>${x.answered}/${x.total}</td><td>${x.graded?x.correct+'/'+x.graded:'Parent review'}</td><td>${x.done?'Completed':x.answered?'In progress':'Not started'}</td></tr>`).join('')+'</tbody></table>';
+      document.getElementById('export').onclick=()=>{const csv=['Lesson,Answered,Total,Correct,Gradable,Completed',...stats.map(x=>[x.day,x.answered,x.total,x.correct,x.graded,x.done].join(','))].join('\n');const url=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));const a=document.createElement('a');a.href=url;a.download='english-progress.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
+      const bar=document.getElementById("progress"); bar.max=total;bar.value=answered;
+      document.getElementById("progressText").textContent=`Weekly practice: ${week}% • ${answered} of ${total} answers`;
+      document.getElementById("completedLessons").textContent=`${n} of 7 lessons completed`;
+      document.getElementById("dailyProgress").value=pct; document.getElementById("raceCar").style.left=pct+"%";
+      document.getElementById("dailyText").textContent=`${days[day].name}: ${pct}% • ${daily} of ${max} answered`;
+      document.getElementById("encourage").textContent=pct===100?"You answered everything! Tap Check my work.":pct>=75?"Almost there!":pct>=50?"Halfway there! Keep going!":pct>0?"Great start! You can do it!":"Ready to start?";
+      document.querySelectorAll("#nav button").forEach((b,j)=>{b.textContent=days[j].name+(p.done[j]?" (Done)":"");});
     }
+    document.querySelectorAll('[data-toy]').forEach(b=>b.onclick=()=>{document.getElementById('toyMessage').textContent=b.dataset.toy+'! Say the word out loud.'; if('speechSynthesis' in window){try{speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(b.dataset.toy);u.lang='en-US';u.rate=.85;speechSynthesis.speak(u)}catch{}}});
+    document.getElementById('motion').onclick=()=>{let paused=document.getElementById('adventure').classList.toggle('paused');document.getElementById('motion').textContent=paused?'Play animations':'Pause animations'};
+    document.getElementById("print").onclick=()=>window.print();
     render();
-  </script>
+  </script></body>
 </html>
