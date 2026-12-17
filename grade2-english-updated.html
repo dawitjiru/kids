@@ -1,0 +1,438 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>Grade 2 English Learning Center</title
+  ><style>
+    body {
+      font: 18px system-ui;
+      background: #eef6ff;
+      color: #18324d;
+      margin: 0;
+    }
+    main {
+      max-width: 850px;
+      margin: auto;
+      padding: 20px;
+    }
+    header,
+    section {
+      background: white;
+      border-radius: 20px;
+      padding: 24px;
+      margin-bottom: 16px;
+    }
+    h1 {
+      color: #2355a0;
+    }
+    button,
+    select,
+    input,
+    textarea {
+      font: inherit;
+      border: 1px solid #a8bfd5;
+      border-radius: 10px;
+      padding: 12px;
+    }
+    button {
+      background: #2355a0;
+      color: white;
+      cursor: pointer;
+      margin: 4px;
+    }
+    button.active {
+      background: #147a63;
+    }
+    input,
+    textarea,
+    select {
+      box-sizing: border-box;
+      max-width: 100%;
+      width: 100%;
+      margin: 8px 0;
+    }
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+    }
+    label {
+      display: block;
+      margin-top: 18px;
+    }
+    small {
+      display: block;
+    }
+    progress {
+      width: 100%;
+      height: 20px;
+    }
+    .good {
+      color: #147a63;
+    }
+    .bad {
+      color: #a13b25;
+    }
+    .spelling-row { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
+    .spelling-row label { margin-top:0; min-width:0; }
+    .spelling-word { margin:20px 0 0; font-weight:700; }
+    .spelling-row input { padding:10px; min-width:0; }
+    @media print {
+      nav,
+      button {
+        display: none;
+      }
+    }
+  </style>
+  <main>
+    <header>
+      <small>GRADE 2 • WEEK 1</small>
+      <h1>📚 English Learning Center</h1>
+      <p>Learn a little every day!</p>
+      <label
+        >Student nickname<input id="student" placeholder="Type your nickname"
+      /></label>
+      <p id="progressText"></p>
+      <progress id="progress" max="7" value="0"></progress>
+    </header>
+    <nav id="nav"></nav>
+    <section id="lesson"></section>
+    <small
+      >Answers are saved on this browser when local storage is available.
+      Writing activities need a parent's review.</small
+    >
+  </main>
+  <script>
+    const words = [
+      "Spring",
+      "Street",
+      "Strong",
+      "Scratch",
+      "Screen",
+      "Spread",
+      "Smile",
+      "Bright",
+      "School",
+      "Friend",
+    ];
+    const q = (p, a, opts) => ({ p, a, opts });
+    const days = [
+      {
+        name: "Monday",
+        title: "Phonics & spelling",
+        intro: "Write each word three times, then complete the blends.",
+        qs: [
+          ...words.flatMap((w) =>
+            [1, 2, 3].map((n) => q(w + " — practice " + n, w)),
+          ),
+          ...["ing", "eet", "atch", "ong", "een", "ead"].map((s, i) =>
+            q("___" + s, ["spr", "str", "scr", "str", "scr", "spr"][i], [
+              "scr",
+              "spr",
+              "str",
+            ]),
+          ),
+        ],
+      },
+      {
+        name: "Tuesday",
+        title: "Reading comprehension",
+        intro:
+          "A Day at the Park\nEmma and her brother went to the park on Saturday. The sun was bright, and the weather was warm. Emma played on the swings while her brother played soccer. They ate sandwiches and drank orange juice. Before going home, they picked up their trash. They had a wonderful day.",
+        qs: [
+          q("Who went to the park?", "Emma and her brother", [
+            "Emma and her brother",
+            "Emma and her teacher",
+            "Emma and her friend",
+          ]),
+          q("When did they go?", "Saturday", ["Monday", "Saturday", "Friday"]),
+          q("What did Emma play on?", "Swings", [
+            "Slide",
+            "Swings",
+            "Soccer field",
+          ]),
+          q("What did they eat?", "Sandwiches", [
+            "Apples",
+            "Pizza",
+            "Sandwiches",
+          ]),
+          q("What did they do before going home?", "Picked up trash", [
+            "Picked up trash",
+            "Bought toys",
+            "Went swimming",
+          ]),
+          q(
+            "What is the main idea?",
+            "The children enjoyed a day at the park",
+            [
+              "The children enjoyed a day at the park",
+              "Emma went to school",
+              "The weather was cold",
+            ],
+          ),
+          q("Write a complete sentence about your favorite part."),
+        ],
+      },
+      {
+        name: "Wednesday",
+        title: "Grammar",
+        intro: "A noun names a person, place or thing. A verb shows an action.",
+        qs: [
+          ...["dog", "teacher", "baby", "bird", "flower"].map((w, i) =>
+            q(
+              "Find the noun: The " +
+                w +
+                " " +
+                ["runs", "smiles", "sleeps", "sings", "grows"][i] +
+                ".",
+              w,
+            ),
+          ),
+          ...["jumps", "reads", "sleeps", "cooks", "play"].map((w, i) =>
+            q(
+              "Find the verb: " +
+                [
+                  "Sarah jumps.",
+                  "David reads a book.",
+                  "The cat sleeps.",
+                  "Mom cooks dinner.",
+                  "The children play outside.",
+                ][i],
+              w,
+            ),
+          ),
+          ...[
+            "I like my school.",
+            "Where is my pencil?",
+            "My friend is happy.",
+            "We went to Texas.",
+            "What is your name?",
+          ].map((s) => ({
+            ...q("Correct this sentence: " + s.toLowerCase().slice(0, -1), s),
+            strict: true,
+          })),
+        ],
+      },
+      {
+        name: "Thursday",
+        title: "Vocabulary & writing",
+        intro:
+          "Write the opposite of each word. Then practice writing sentences.",
+        qs: [
+          ...[
+            "Happy",
+            "Big",
+            "Hot",
+            "Fast",
+            "Clean",
+            "Early",
+            "Strong",
+            "Open",
+          ].map((w, i) =>
+            q(
+              "Opposite of " + w,
+              [
+                "sad",
+                "small",
+                "cold",
+                "slow",
+                "dirty",
+                "late",
+                "weak",
+                "closed",
+              ][i],
+            ),
+          ),
+          ...["Friend", "School", "Beautiful", "Strong", "Family"].map((w) =>
+            q("Write a sentence using " + w + "."),
+          ),
+        ],
+      },
+      {
+        name: "Friday",
+        title: "Weekly English test",
+        intro: "Choose the best answer.",
+        qs: [
+          q("Which word is a noun?", "Apple", ["Run", "Apple", "Quickly"]),
+          q("Which word is a verb?", "Jump", ["Jump", "Table", "Blue"]),
+          q("Which word is an adjective?", "Beautiful", [
+            "Beautiful",
+            "Teacher",
+            "Swim",
+          ]),
+          q("Which sentence is correct?", "I love reading.", [
+            "i love reading.",
+            "I love reading.",
+            "I love reading",
+          ]),
+          q("Opposite of cold?", "Hot", ["Small", "Hot", "Slow"]),
+          q("Which punctuation ends a question?", "?", [".", ",", "?"]),
+          q("Which word is spelled correctly?", "Friend", [
+            "Freind",
+            "Friend",
+            "Frend",
+          ]),
+          q("Plural of child?", "Children", ["Childs", "Childes", "Children"]),
+        ],
+      },
+      {
+        name: "Saturday",
+        title: "Creative writing",
+        intro:
+          "My Favorite Animal — write six complete sentences. Use capital letters, describing words and punctuation.",
+        qs: Array.from({ length: 6 }, (_, i) => q("Sentence " + (i + 1))),
+      },
+      {
+        name: "Sunday",
+        title: "Fun reading",
+        intro: "Read a book for 20 minutes.",
+        qs: [
+          "Book title",
+          "Main character",
+          "Where did the story happen?",
+          "My favorite part",
+          "Three new words I learned",
+        ].map((p) => q(p)),
+      },
+    ];
+    let day = 0;
+    let store = {};
+    try {
+      store = JSON.parse(localStorage.getItem("grade2week1") || "{}");
+    } catch {}
+    const student = document.getElementById("student");
+    student.value = store.last || "";
+    function save() {
+      try {
+        localStorage.setItem("grade2week1", JSON.stringify(store));
+      } catch {}
+    }
+    function profile() {
+      let k = "student:" + student.value.trim().toLowerCase();
+      return store[k] || (store[k] = { answers: {}, done: {} });
+    }
+    student.onchange = () => {
+      store.last = student.value;
+      save();
+      render();
+    };
+    function render() {
+      let p = profile(),
+        d = days[day];
+      document.getElementById("nav").replaceChildren(
+        ...days.map((x, i) => {
+          let b = document.createElement("button");
+          b.textContent = x.name + (p.done[i] ? " ✓" : "");
+          b.className = i === day ? "active" : "";
+          b.onclick = () => {
+            day = i;
+            render();
+          };
+          return b;
+        }),
+      );
+      let l = document.getElementById("lesson");
+      l.innerHTML =
+        '<h2></h2><p style="white-space:pre-line"></p><div id="questions"></div><button id="check">Check my work</button><p id="result" aria-live="polite"></p>';
+      l.querySelector("h2").textContent = d.title;
+      l.querySelector("p").textContent = d.intro;
+      d.qs.forEach((x, i) => {
+        let label = document.createElement("label");
+        let spelling = day === 0 && i < 30;
+        label.textContent = spelling ? "Practice " + (i % 3 + 1) : (day === 0 ? i - 19 : i + 1) + ". " + x.p;
+        let el = document.createElement(
+          x.opts ? "select" : x.a ? "input" : "textarea",
+        );
+        if (x.opts) {
+          ["", ...x.opts].forEach((v) => {
+            let o = document.createElement("option");
+            o.value = v;
+            o.textContent = v || "Choose an answer";
+            el.append(o);
+          });
+        }
+        let key = day + "-" + i;
+        el.value = p.answers[key] || "";
+        el.oninput = () => {
+          p.answers[key] = el.value;
+          delete p.done[day];
+          save();
+          update();
+        };
+        label.append(el);
+        let f = document.createElement("small");
+        label.append(f);
+        let questions = document.getElementById("questions");
+        if (spelling) {
+          if (i % 3 === 0) {
+            let heading = document.createElement("p");
+            heading.className = "spelling-word";
+            heading.textContent = (Math.floor(i / 3) + 1) + ". " + words[Math.floor(i / 3)];
+            questions.append(heading);
+            let row = document.createElement("div");
+            row.className = "spelling-row";
+            questions.append(row);
+          }
+          el.setAttribute("aria-label", words[Math.floor(i / 3)] + " practice " + (i % 3 + 1));
+          el.autocomplete = "off";
+          el.spellcheck = false;
+          questions.lastElementChild.append(label);
+        } else {
+          if (day === 0 && i === 30) {
+            let heading = document.createElement("h3");
+            heading.textContent = "Complete the blends";
+            questions.append(heading);
+          }
+          questions.append(label);
+        }
+      });
+      document.getElementById("check").onclick = () => {
+        let correct = 0,
+          total = 0,
+          filled = 0;
+        d.qs.forEach((x, i) => {
+          let a = (p.answers[day + "-" + i] || "").trim(),
+            f = l.querySelectorAll("label small")[i];
+          if (a) filled++;
+          if (x.a) {
+            total++;
+            let ok = x.strict
+              ? a === x.a
+              : a.toLowerCase() === x.a.toLowerCase();
+            if (ok) correct++;
+            f.textContent = ok
+              ? "✓ Great job!"
+              : a
+                ? "Try again!"
+                : "Please answer.";
+            f.className = ok ? "good" : "bad";
+          } else {
+            f.textContent = a
+              ? "Ready for parent review."
+              : "Please write your answer.";
+            f.className = "";
+          }
+        });
+        if (filled === d.qs.length && correct === total) p.done[day] = true;
+        save();
+        update();
+        document.getElementById("result").textContent =
+          (total ? "Score: " + correct + " / " + total + ". " : "") +
+          (filled === d.qs.length && correct === total
+            ? "All activities answered! ⭐"
+            : "Keep practicing!") +
+          (d.qs.some((x) => !x.a)
+            ? " Written answers need parent review."
+            : "");
+      };
+      update();
+    }
+    function update() {
+      let n = Object.keys(profile().done).length;
+      document.getElementById("progress").value = n;
+      document.getElementById("progressText").textContent =
+        n + " of 7 days completed";
+    }
+    render();
+  </script>
+</html>
