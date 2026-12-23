@@ -64,7 +64,7 @@
   function explain(err) {
     const m = String(err?.message || err || "");
     if (/BP_NOT_APPROVED|Database error saving new user/i.test(m)) return "This email hasn't been invited yet. Ask the BrightPath admin for an invitation.";
-    if (/expired|otp_expired|invalid.*(link|token)/i.test(m)) return "This link has expired or was already used. Ask the BrightPath admin to send a new invitation.";
+    if (/expired|otp_expired|invalid.*(link|token|jwt)|refresh token not found/i.test(m)) return "This link has expired or was already used. Ask the BrightPath admin to send a new invitation.";
     if (/Signups not allowed|signup.*disabled/i.test(m)) return "New accounts are switched off in Supabase (Authentication → Sign In / Providers → Allow new users to sign up).";
     if (/rate limit|only request this after|security purposes/i.test(m)) return "Supabase can only send a few emails at a time. Please wait a minute and try again.";
     if (/Invalid login credentials/i.test(m)) return "That email and password don't match.";
