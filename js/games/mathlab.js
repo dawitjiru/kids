@@ -85,7 +85,8 @@
   const checkBtn = (label = "Check ✓") => h("button.btn.good.lab-check", label);
 
   /* ---------- Pre-K: fill the basket ---------- */
-  const BASKET = [["🍓", "strawberries"], ["🍎", "apples"], ["⭐", "stars"], ["🥚", "eggs"], ["🐟", "fish"], ["🍪", "cookies"]];
+  const BASKET = [["🍓", "strawberries"], ["🍎", "apples"], ["⭐", "stars"], ["🥚", "eggs"], ["🐟", "fish"], ["🍪", "cookies"],
+    ["🥕", "carrots"], ["🌸", "flowers"], ["🐞", "ladybugs"], ["🧸", "teddy bears"], ["🍋", "lemons"], ["🎈", "balloons"], ["🍌", "bananas"], ["🐚", "shells"]];
   function basket(api, t, last) {
     let n;
     do n = between(1, 5);
@@ -120,7 +121,9 @@
   }
 
   /* ---------- K: ten frame ---------- */
-  const FRAME = [["🦆", "ducks", "in the pond", "swim over", "fly away"], ["🐦", "birds", "on a branch", "land on it", "fly away"], ["🐸", "frogs", "on a log", "hop on", "hop away"], ["🐞", "ladybugs", "on a leaf", "crawl over", "crawl away"]];
+  const FRAME = [["🦆", "ducks", "in the pond", "swim over", "fly away"], ["🐦", "birds", "on a branch", "land on it", "fly away"], ["🐸", "frogs", "on a log", "hop on", "hop away"], ["🐞", "ladybugs", "on a leaf", "crawl over", "crawl away"],
+    ["🐟", "fish", "in the tank", "swim in", "swim away"], ["🐝", "bees", "on a flower", "buzz over", "buzz away"], ["🐧", "penguins", "on the ice", "slide over", "dive away"],
+    ["🦋", "butterflies", "in the garden", "flutter in", "flutter away"], ["🐿️", "squirrels", "in the tree", "climb up", "run away"]];
   function tenFrame(api, t, i) {
     const [e, name, where, come, go] = pick(FRAME);
     const add = i % 2 === 0;
@@ -210,7 +213,7 @@
   }
 
   /* ---------- Grade 2: number line hops ---------- */
-  const HOPPERS = [["🐸", "Frog"], ["🐰", "Bunny"], ["🦘", "Kangaroo"]];
+  const HOPPERS = [["🐸", "Frog"], ["🐰", "Bunny"], ["🦘", "Kangaroo"], ["🦗", "Cricket"], ["🐿️", "Squirrel"], ["🐇", "Hare"]];
   function numberLine(api, t, i) {
     const [e, who] = pick(HOPPERS);
     const add = i % 3 !== 2;
@@ -272,7 +275,9 @@
   }
 
   /* ---------- Grade 3: arrays ---------- */
-  const ARRAYS = [["🧁", "cupcakes", "The baker puts"], ["🌷", "tulips", "Grandpa plants"], ["🪑", "chairs", "The class sets out"], ["🍪", "cookies", "Dad bakes"]];
+  const ARRAYS = [["🧁", "cupcakes", "The baker puts"], ["🌷", "tulips", "Grandpa plants"], ["🪑", "chairs", "The class sets out"], ["🍪", "cookies", "Dad bakes"],
+    ["🥚", "eggs", "The farmer packs"], ["🍎", "apples", "Mom lines up"], ["🚗", "cars", "The parking lot has"], ["🌻", "sunflowers", "The class grows"],
+    ["🧃", "juice boxes", "The coach sets out"], ["🪴", "plants", "The gardener puts"]];
   function arrays(api, t, last) {
     const [e, name, who] = pick(ARRAYS);
     let r, c;

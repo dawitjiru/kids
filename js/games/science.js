@@ -235,7 +235,7 @@
     const fb = h("div.feedback");
     const holder = h("div", { style: "min-height:200px;display:grid;place-items:center" });
     const binEls = bins.map((b) => h("button.bin", { style: `--bin:${b.c}`, "data-bin": b.id, "aria-label": b.name }, h("span.emoji", b.emoji), h("b", b.name), h("div.got")));
-    const binGrid = h("div.bins", { style: `--cols:${bins.length}` }, binEls);
+    const binGrid = h("div.bins", { style: `--cols:${bins.length > 4 ? 3 : bins.length}` }, binEls);
     api.prompt(opts.prompt || "Where does it go? Drag it or tap a box.", opts.prompt || "Where does it go?");
     api.stage.append(holder, binGrid, fb);
 
@@ -337,16 +337,17 @@
     world: "science",
     title: "Animal Homes",
     icon: "🐘",
-    how: "Help each animal find its home: the farm, the ocean, the jungle or the snowy poles.",
+    how: "Help each animal find its home: the farm, the ocean, the jungle, the snowy poles, the desert or the forest.",
     levels: [
       { name: "Farm or ocean", g: 0, std: "K-ESS3-1" },
       { name: "Four homes", g: 1, std: "K-ESS3-1" },
+      { name: "Six homes", g: 3, std: "2-LS4-1" },
     ],
     play(api) {
       BP.sorter(api, {
         set: "habitats",
-        bins: api.level === 1 ? ["farm", "ocean"] : ["farm", "ocean", "jungle", "polar"],
-        count: api.level === 1 ? 8 : 12,
+        bins: [["farm", "ocean"], ["farm", "ocean", "jungle", "polar"], ["farm", "ocean", "jungle", "polar", "desert", "forest"]][api.level - 1],
+        count: [8, 12, 12][api.level - 1],
         prompt: "Where does this animal live?",
         say: (it, b) => `The ${it[0]} lives ${b.id === "polar" ? "near the snowy poles" : b.id === "farm" ? "on the farm" : "in the " + b.name.toLowerCase()}.`,
       });
@@ -404,6 +405,32 @@
         prompt: "Is it living or not living?",
         say: (it, b) => `${BP.cap(it[0])} is ${b.id === "living" ? "living" : "not living"}.`,
       });
+    },
+  });
+
+  /* Science Sort: classifying for Grades 1 to 3. */
+  const SCI = [
+    { set: "plantanimal", prompt: "Is it a plant or an animal?", say: (it, b) => `${BP.cap(it[0])} is ${b.id === "plant" ? "a plant" : "an animal"}.` },
+    { set: "states", prompt: "Is it a solid, a liquid or a gas?", say: (it, b) => `${BP.cap(it[0])} is a ${b.id}.` },
+    { set: "animalgroups", prompt: "Which animal group is it in?", say: (it, b) => `${BP.cap(it[0])} is a ${b.id}${it[0] === "whale" || it[0] === "dolphin" || it[0] === "bat" ? `. Surprise! It is a mammal, like us` : ""}.` },
+    { set: "magnets", prompt: "Will it stick to a magnet?", say: (it, b) => (b.id === "yes" ? `The ${it[0]} sticks. It has iron or steel in it.` : `The ${it[0]} does not stick.`) },
+  ];
+  BP.registerGame({
+    id: "science-sort",
+    world: "science",
+    title: "Science Sort",
+    icon: "🔍",
+    how: "Sort like a scientist: plants and animals, solids, liquids and gases, animal groups, and magnets.",
+    levels: [
+      { name: "Plant or animal", g: 2, std: "K-LS1-1" },
+      { name: "Solid, liquid, gas", g: 3, std: "2-PS1-1" },
+      { name: "Animal groups", g: 4, std: "3-LS4-2" },
+      { name: "Magnets", g: 4, std: "3-PS2-3" },
+    ],
+    play(api) {
+      const L = SCI[api.level - 1];
+      const set = BP.SORTS[L.set];
+      BP.sorter(api, { set: L.set, bins: set.bins.map((b) => b.id), count: set.bins.length > 2 ? 12 : 10, prompt: L.prompt, say: L.say });
     },
   });
   void sample;

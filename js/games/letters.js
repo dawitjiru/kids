@@ -98,8 +98,10 @@
   });
 
   /* ---------- First Sound ---------- */
-  const CVC_MIDDLE = ["cat", "dog", "pig", "hen", "fox", "bus", "sun", "bed", "bat", "hat", "box", "web", "map", "bug", "van", "cup", "net"];
-  const CVC_LAST = ["cat", "dog", "pig", "hen", "fox", "bus", "sun", "bed", "bat", "hat", "box", "web", "map", "bug", "van", "cup", "net", "drum", "frog", "nest", "lamp", "fish", "duck", "bell"];
+  const CVC_MIDDLE = ["cat", "dog", "pig", "hen", "fox", "bus", "sun", "bed", "bat", "hat", "box", "web", "map", "bug", "van", "cup", "net",
+    "jam", "jet", "pen", "pot", "mop", "leg", "lip", "bun", "nut", "pin", "hut", "yak", "dig"];
+  const CVC_LAST = ["cat", "dog", "pig", "hen", "fox", "bus", "sun", "bed", "bat", "hat", "box", "web", "map", "bug", "van", "cup", "net", "drum", "frog", "nest", "lamp", "fish", "duck", "bell",
+    "jam", "jet", "pen", "pot", "mop", "leg", "lip", "nut", "pin", "hut", "crab", "worm", "milk", "hand", "seal", "goat", "fork"];
   const lastSound = (w) => (w.endsWith("ck") ? "k" : w.endsWith("sh") ? "sh" : w.endsWith("ll") ? "l" : w.slice(-1));
 
   BP.registerGame({

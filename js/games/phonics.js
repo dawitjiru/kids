@@ -25,6 +25,8 @@
     ["moon", "🌙", "spoon", "🥄"], ["star", "⭐", "car", "🚗"], ["goat", "🐐", "boat", "⛵"], ["mouse", "🐭", "house", "🏠"],
     ["bear", "🐻", "chair", "🪑"], ["bell", "🔔", "shell", "🐚"], ["king", "🤴", "ring", "💍"], ["sock", "🧦", "clock", "🕐"],
     ["fox", "🦊", "box", "📦"], ["hen", "🐔", "pen", "🖊️"], ["fish", "🐟", "dish", "🍽️"],
+    ["nose", "👃", "rose", "🌹"], ["rain", "🌧️", "train", "🚂"], ["snail", "🐌", "whale", "🐳"], ["fly", "🪰", "pie", "🥧"], ["bed", "🛏️", "bread", "🍞"],
+    ["shoe", "👟", "two", "2️⃣"], ["cook", "🧑‍🍳", "book", "📖"], ["light", "💡", "kite", "🪁"], ["corn", "🌽", "horn", "📯"], ["nut", "🥜", "hut", "🛖"],
   ];
   const FAMILIES = [
     ["cat", "🐱", "at"], ["bat", "🦇", "at"], ["hat", "🎩", "at"], ["rat", "🐀", "at"],
@@ -32,25 +34,31 @@
     ["pig", "🐷", "ig"], ["hen", "🐔", "en"], ["pen", "🖊️", "en"], ["ten", "🔟", "en"],
     ["net", "🥅", "et"], ["jet", "✈️", "et"], ["fox", "🦊", "ox"], ["box", "📦", "ox"],
     ["bug", "🐛", "ug"], ["mug", "☕", "ug"], ["sun", "☀️", "un"],
+    ["map", "🗺️", "ap"], ["cap", "🧢", "ap"], ["pin", "📌", "in"], ["bin", "🗑️", "in"], ["hot", "🔥", "ot"], ["mop", "🧹", "op"],
+    ["log", "🪵", "og"], ["dog", "🐶", "og"], ["bed", "🛏️", "ed"], ["red", "🟥", "ed"], ["hug", "🤗", "ug"], ["run", "🏃", "un"], ["six", "6️⃣", "ix"],
   ];
   const ONSETS = ["b", "c", "h", "r", "m", "p", "s", "t", "f", "j", "n", "v", "d", "w"];
-  const CVC = [...FAMILIES.map(([w, e]) => [w, e]), ["bed", "🛏️"], ["map", "🗺️"], ["web", "🕸️"], ["cup", "🥤"], ["kid", "🧒"], ["leg", "🦵"], ["bus", "🚌"], ["log", "🪵"]];
+  const CVC = [...FAMILIES.filter(([w], k, a) => a.findIndex((x) => x[0] === w) === k).map(([w, e]) => [w, e]), ["web", "🕸️"], ["cup", "🥤"], ["kid", "🧒"], ["leg", "🦵"], ["bus", "🚌"], ["jam", "🍯"], ["lip", "👄"], ["yak", "🐃"], ["ant", "🐜"], ["egg", "🥚"]];
   const DIGRAPHS = [
     ["ship", "🚢", "sh"], ["shell", "🐚", "sh"], ["sheep", "🐑", "sh"], ["fish", "🐟", "sh"], ["brush", "🪥", "sh"],
     ["chick", "🐥", "ch"], ["cheese", "🧀", "ch"], ["chair", "🪑", "ch"], ["peach", "🍑", "ch"],
     ["thumb", "👍", "th"], ["three", "3️⃣", "th"], ["bath", "🛁", "th"],
     ["whale", "🐳", "wh"], ["wheat", "🌾", "wh"],
     ["duck", "🦆", "ck"], ["sock", "🧦", "ck"], ["truck", "🚚", "ck"], ["rock", "🪨", "ck"],
+    ["shoe", "👟", "sh"], ["shark", "🦈", "sh"], ["shirt", "👕", "sh"], ["cherry", "🍒", "ch"], ["chicken", "🐔", "ch"], ["teeth", "🦷", "th"], ["white", "⚪", "wh"], ["clock", "🕐", "ck"],
   ];
   const BLENDS = [
     ["frog", "🐸", "fr"], ["flag", "🚩", "fl"], ["crab", "🦀", "cr"], ["drum", "🥁", "dr"], ["star", "⭐", "st"],
     ["snake", "🐍", "sn"], ["spoon", "🥄", "sp"], ["plant", "🌱", "pl"], ["clock", "🕐", "cl"], ["tree", "🌳", "tr"],
     ["sled", "🛷", "sl"], ["glove", "🧤", "gl"], ["grapes", "🍇", "gr"], ["bread", "🍞", "br"], ["swan", "🦢", "sw"],
     ["skate", "⛸️", "sk"], ["snail", "🐌", "sn"], ["train", "🚆", "tr"],
+    ["flower", "🌸", "fl"], ["crown", "👑", "cr"], ["cloud", "☁️", "cl"], ["globe", "🌍", "gl"], ["stop", "🛑", "st"], ["sleep", "😴", "sl"],
+    ["smile", "😊", "sm"], ["blue", "🔵", "bl"], ["present", "🎁", "pr"], ["scarf", "🧣", "sc"], ["snow", "❄️", "sn"], ["spider", "🕷️", "sp"],
   ];
-  const BLEND_SET = ["fr", "fl", "cr", "dr", "st", "sn", "sp", "pl", "cl", "tr", "sl", "gl", "gr", "br", "sw", "sk"];
+  const BLEND_SET = ["fr", "fl", "cr", "dr", "st", "sn", "sp", "pl", "cl", "tr", "sl", "gl", "gr", "br", "sw", "sk", "sm", "bl", "pr", "sc"];
   /** Short word → magic-e word, with a picture of the magic-e word. */
-  const MAGIC_E = [["kit", "kite", "🪁"], ["cub", "cube", "🧊"], ["pin", "pine", "🌲"], ["plan", "plane", "✈️"], ["slid", "slide", "🛝"], ["glob", "globe", "🌍"], ["not", "note", "📝"], ["tub", "tube", "🧪"]];
+  const MAGIC_E = [["kit", "kite", "🪁"], ["cub", "cube", "🧊"], ["pin", "pine", "🌲"], ["plan", "plane", "✈️"], ["slid", "slide", "🛝"], ["glob", "globe", "🌍"], ["not", "note", "📝"], ["tub", "tube", "🧪"],
+    ["man", "mane", "🦁"], ["cap", "cape", "🦸"], ["rid", "ride", "🎠"], ["shin", "shine", "✨"], ["cut", "cute", "🐱"], ["dim", "dime", "🪙"], ["tap", "tape", "📼"], ["pan", "pane", "🪟"]];
   const LONG_NAME = { a: "A", e: "E", i: "I", o: "O", u: "U" };
   // Vowel teams and r-controlled vowels: the pattern, plus its sound group so
   // wrong choices never spell the same sound another way.
@@ -60,6 +68,9 @@
     ["leaf", "🍃", "ea"], ["seal", "🦭", "ea"], ["peach", "🍑", "ea"],
     ["boat", "⛵", "oa"], ["goat", "🐐", "oa"], ["soap", "🧼", "oa"], ["road", "🛣️", "oa"], ["snow", "❄️", "ow"], ["bowl", "🥣", "ow"],
     ["pie", "🥧", "ie"], ["tie", "👔", "ie"], ["light", "💡", "igh"], ["night", "🌙", "igh"],
+    ["paint", "🎨", "ai"], ["chain", "⛓️", "ai"], ["mail", "📬", "ai"], ["birthday", "🎂", "ay"], ["queen", "👸", "ee"], ["green", "🟩", "ee"],
+    ["beach", "🏖️", "ea"], ["tea", "🍵", "ea"], ["sea", "🌊", "ea"], ["coat", "🧥", "oa"], ["bow", "🎀", "ow"], ["window", "🪟", "ow"], ["yellow", "🟨", "ow"],
+    ["fries", "🍟", "ie"], ["right", "➡️", "igh"], ["lightning", "⚡", "igh"],
   ];
   const TEAM_SOUND = { ai: "a", ay: "a", ee: "e", ea: "e", oa: "o", ow: "o", ie: "i", igh: "i" };
   const BOSSY_R = [
@@ -68,6 +79,8 @@
     ["bird", "🐦", "ir"], ["girl", "👧", "ir"], ["shirt", "👕", "ir"],
     ["turtle", "🐢", "ur"], ["nurse", "🧑‍⚕️", "ur"], ["purse", "👛", "ur"], ["church", "⛪", "ur"],
     ["spider", "🕷️", "er"], ["ladder", "🪜", "er"], ["tiger", "🐯", "er"],
+    ["arm", "💪", "ar"], ["park", "🏞️", "ar"], ["card", "🃏", "ar"], ["guitar", "🎸", "ar"], ["popcorn", "🍿", "or"], ["unicorn", "🦄", "or"], ["store", "🏪", "or"],
+    ["butter", "🧈", "er"], ["letter", "✉️", "er"], ["flower", "🌸", "er"], ["first", "🥇", "ir"], ["circle", "⭕", "ir"], ["surf", "🏄", "ur"], ["purple", "🟣", "ur"],
   ];
   const R_SOUND = { ar: "ar", or: "or", er: "er", ir: "er", ur: "er" };
   const DIPHTHONGS = [
@@ -75,12 +88,16 @@
     ["cloud", "☁️", "ou"], ["house", "🏠", "ou"], ["mouse", "🐭", "ou"], ["mouth", "👄", "ou"],
     ["cow", "🐄", "ow"], ["owl", "🦉", "ow"], ["crown", "👑", "ow"], ["clown", "🤡", "ow"],
     ["paw", "🐾", "aw"], ["saw", "🪚", "aw"], ["straw", "🥤", "aw"], ["astronaut", "🧑‍🚀", "au"], ["yawn", "🥱", "aw"],
+    ["point", "👉", "oi"], ["noise", "📢", "oi"], ["oyster", "🦪", "oy"], ["cowboy", "🤠", "oy"], ["couch", "🛋️", "ou"], ["fountain", "⛲", "ou"], ["mountain", "⛰️", "ou"],
+    ["flower", "🌸", "ow"], ["down", "⬇️", "ow"], ["brown", "🟫", "ow"], ["tower", "🗼", "ow"], ["claw", "🦞", "aw"], ["draw", "✏️", "aw"], ["laundry", "🧺", "au"], ["dinosaur", "🦕", "au"], ["autumn", "🍂", "au"],
   ];
   const DI_SOUND = { oi: "oi", oy: "oi", ou: "ou", ow: "ou", aw: "aw", au: "aw" };
   /** Word, picture, index of the silent letter. */
   const SILENT = [
     ["knife", "🔪", 0], ["knee", "🦵", 0], ["knot", "🪢", 0], ["knock", "🚪", 0], ["write", "✍️", 0], ["wrench", "🔧", 0],
     ["lamb", "🐑", 3], ["thumb", "👍", 4], ["climb", "🧗", 4], ["ghost", "👻", 1], ["castle", "🏰", 3], ["wrist", "⌚", 0],
+    ["knit", "🧶", 0], ["wrap", "🎁", 0], ["wrong", "❌", 0], ["hour", "⏰", 0], ["listen", "👂", 3], ["sign", "🪧", 2], ["island", "🏝️", 1],
+    ["scissors", "✂️", 1], ["walk", "🚶", 2], ["talk", "🗣️", 2], ["two", "2️⃣", 1],
   ];
   const SYLLABLES = [
     ["rabbit", "🐰", "rab·bit"], ["pencil", "✏️", "pen·cil"], ["tiger", "🐯", "ti·ger"], ["rainbow", "🌈", "rain·bow"], ["monkey", "🐒", "mon·key"],
@@ -88,6 +105,9 @@
     ["umbrella", "☂️", "um·brel·la"], ["elephant", "🐘", "el·e·phant"], ["computer", "💻", "com·pu·ter"],
     ["watermelon", "🍉", "wa·ter·mel·on"], ["alligator", "🐊", "al·li·ga·tor"], ["caterpillar", "🐛", "cat·er·pil·lar"], ["helicopter", "🚁", "hel·i·cop·ter"],
     ["frog", "🐸", "frog"], ["sun", "☀️", "sun"],
+    ["pumpkin", "🎃", "pump·kin"], ["popcorn", "🍿", "pop·corn"], ["robot", "🤖", "ro·bot"], ["pizza", "🍕", "piz·za"], ["zebra", "🦓", "ze·bra"],
+    ["octopus", "🐙", "oc·to·pus"], ["tomato", "🍅", "to·ma·to"], ["potato", "🥔", "po·ta·to"], ["volcano", "🌋", "vol·ca·no"], ["gorilla", "🦍", "go·ril·la"],
+    ["broccoli", "🥦", "broc·co·li"], ["avocado", "🥑", "av·o·ca·do"], ["hippopotamus", "🦛", "hip·po·pot·a·mus"], ["cat", "🐱", "cat"],
   ];
 
   /** Every word the game teaches, per level: shown to grown-ups and used by tests. */

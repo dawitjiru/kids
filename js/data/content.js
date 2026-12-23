@@ -25,18 +25,24 @@
     bun: "🥯", pot: "🍲", mop: "🧹", rug: "🧶", dig: "⛏️", fan: "🪭", lip: "👄", leg: "🦵", hand: "✋", foot: "🦶",
     sled: "🛷", frog2: "🐸", shark: "🦈", seal: "🦭", parrot: "🦜", gorilla: "🦍", deer: "🦌", wolf: "🐺", butterfly: "🦋",
     peach: "🍑", broccoli: "🥦", potato: "🥔", tomato: "🍅", onion: "🧅", pepper: "🫑", mushroom: "🍄", rice: "🍚", fishfood: "🐟",
+    astronaut: "🧑‍🚀", alligator: "🐊", axe: "🪓", eagle: "🦅", envelope: "✉️", ear: "👂", orange: "🍊", otter: "🦦", unicorn: "🦄",
+    question: "❓", volcano: "🌋", watermelon: "🍉", worm: "🪱", kangaroo: "🦘", king: "🤴", kiwi: "🥝", jeans: "👖", hamburger: "🍔",
+    heart: "❤️", hippo: "🦛", lollipop: "🍭", ladybug: "🐞", llama: "🦙", dinosaur: "🦕", donut: "🍩", fire: "🔥", feather: "🪶",
+    fork: "🍴", rainbow: "🌈", sandwich: "🥪", taco: "🌮", island: "🏝️", pin: "📌", hut: "🛖", spoon: "🥄", chair: "🪑", cloud: "☁️",
+    crown: "👑", ghost: "👻", plant: "🌱", cheetah: "🐆", squirrel: "🐿️", hedgehog: "🦔", candle: "🕯️", tooth: "🦷", bridge: "🌉",
+    pumpkin: "🎃", popcorn: "🍿", balloon: "🎈", scissors: "✂️", magnet: "🧲", tractor: "🚜", ladder: "🪜", pineapple: "🍍",
   };
   BP.PIC = P;
 
   /* phonics: pictures grouped by first letter (all distinct, kid-familiar) */
   BP.FIRST = {
-    a: ["ant", "apple"], b: ["ball", "banana", "bear", "bee", "bus", "book"], c: ["cat", "car", "cake", "cow", "corn"],
-    d: ["dog", "duck", "drum", "dolphin"], e: ["egg", "elephant"], f: ["fish", "fox", "frog", "flower"], g: ["goat", "grapes", "gift", "giraffe"],
-    h: ["hat", "hen", "horse", "house"], j: ["jam", "jet", "juice"], k: ["key", "kite", "koala"],
-    l: ["lion", "lemon", "leaf", "lamp"], m: ["moon", "monkey", "mouse", "milk", "map"], n: ["nest", "nose", "net", "nut"],
-    o: ["octopus"], p: ["pig", "pizza", "penguin", "pear", "pen"], q: ["queen"], r: ["rabbit", "robot", "rocket", "ring", "rain"],
-    s: ["sun", "sock", "snake", "star", "snail"], t: ["tiger", "tree", "train", "turtle", "tent"], u: ["umbrella"], v: ["van", "violin"],
-    w: ["whale", "watch", "web"], y: ["yarn", "yak"], z: ["zebra"],
+    a: ["ant", "apple", "alligator", "axe", "astronaut"], b: ["ball", "banana", "bear", "bee", "bus", "book", "balloon", "butterfly"], c: ["cat", "car", "cake", "cow", "corn", "camel", "carrot", "candle"],
+    d: ["dog", "duck", "drum", "dolphin", "dinosaur", "donut", "deer"], e: ["egg", "elephant", "eagle", "envelope", "ear"], f: ["fish", "fox", "frog", "flower", "fire", "feather", "fork"], g: ["goat", "grapes", "gift", "giraffe", "ghost", "guitar", "gorilla"],
+    h: ["hat", "hen", "horse", "house", "hamburger", "heart", "hippo", "hedgehog"], i: ["island", "ice"], j: ["jam", "jet", "juice", "jeans"], k: ["key", "kite", "koala", "kangaroo", "king", "kiwi"],
+    l: ["lion", "lemon", "leaf", "lamp", "lollipop", "ladybug", "llama", "ladder"], m: ["moon", "monkey", "mouse", "milk", "map", "mushroom", "magnet"], n: ["nest", "nose", "net", "nut"],
+    o: ["octopus", "orange", "otter", "onion"], p: ["pig", "pizza", "penguin", "pear", "pen", "panda", "parrot", "pumpkin", "popcorn"], q: ["queen", "question"], r: ["rabbit", "robot", "rocket", "ring", "rain", "rainbow", "rose"],
+    s: ["sun", "sock", "snake", "star", "snail", "sandwich", "seal", "squirrel"], t: ["tiger", "tree", "train", "turtle", "tent", "taco", "tomato", "tooth", "tractor"], u: ["umbrella", "unicorn"], v: ["van", "violin", "volcano"],
+    w: ["whale", "watch", "web", "worm", "watermelon", "wolf"], y: ["yarn", "yak"], z: ["zebra", "zero"],
   };
   BP.LETTER_SOUND = {
     a: "a, as in apple", b: "b, as in ball", c: "c, as in cat", d: "d, as in dog", e: "e, as in egg", f: "f, as in fish",
@@ -48,13 +54,19 @@
 
   /* spelling lists by level */
   BP.SPELL = [
-    ["cat", "dog", "pig", "hen", "fox", "bus", "sun", "bed", "bat", "hat", "box", "web", "map", "ant", "bug", "van", "cup", "net", "egg", "owl"],
-    ["frog", "duck", "fish", "star", "tree", "cake", "bell", "kite", "book", "drum", "moon", "corn", "bear", "lion", "boat", "nest", "ship", "shoe", "sock", "lamp"],
-    ["apple", "horse", "sheep", "snake", "whale", "tiger", "zebra", "lemon", "pizza", "house", "clock", "train", "snail", "juice", "robot", "panda", "shell", "bread"],
-    ["rocket", "turtle", "monkey", "carrot", "cookie", "rabbit", "spider", "penguin", "octopus", "giraffe", "dolphin", "umbrella", "elephant", "butterfly"],
+    ["cat", "dog", "pig", "hen", "fox", "bus", "sun", "bed", "bat", "hat", "box", "web", "map", "ant", "bug", "van", "cup", "net", "egg", "owl",
+     "jam", "jet", "pen", "pot", "mop", "leg", "lip", "bun", "nut", "pin", "hut", "cow", "ear", "key", "yak", "axe"],
+    ["frog", "duck", "fish", "star", "tree", "cake", "bell", "kite", "book", "drum", "moon", "corn", "bear", "lion", "boat", "nest", "ship", "shoe", "sock", "lamp",
+     "fork", "worm", "kiwi", "taco", "deer", "wolf", "crab", "ring", "rose", "rain", "milk", "hand", "foot", "leaf", "pear", "seal", "goat", "gift", "king", "fire"],
+    ["apple", "horse", "sheep", "snake", "whale", "tiger", "zebra", "lemon", "pizza", "house", "clock", "train", "snail", "juice", "robot", "panda", "shell", "bread",
+     "eagle", "otter", "llama", "heart", "hippo", "jeans", "koala", "camel", "mouse", "queen", "shark", "spoon", "onion", "peach", "chair", "cloud", "crown", "ghost", "plant"],
+    ["rocket", "turtle", "monkey", "carrot", "cookie", "rabbit", "spider", "penguin", "octopus", "giraffe", "dolphin", "umbrella", "elephant", "butterfly",
+     "dinosaur", "kangaroo", "unicorn", "volcano", "sandwich", "hamburger", "ladybug", "lollipop", "alligator", "rainbow", "feather", "envelope", "gorilla", "parrot", "potato", "tomato", "mushroom", "pumpkin", "popcorn", "squirrel"],
   ];
-  /* Grade 2 dictation list — matches the BrightPath weekly workbook */
-  BP.DICTATION = ["spring", "street", "strong", "scratch", "screen", "spread", "smile", "bright", "school", "friend", "splash", "string", "scream", "spray"];
+  /* Grade 2 dictation list: the BrightPath weekly workbook words first, then more blends and digraphs */
+  BP.DICTATION = ["spring", "street", "strong", "scratch", "screen", "spread", "smile", "bright", "school", "friend", "splash", "string", "scream", "spray",
+    "stripe", "sprout", "scrub", "shrink", "three", "throw", "thread", "shrimp", "strap", "scarf", "sleep", "plant", "crown", "cloud", "train", "sweet",
+    "chalk", "lunch", "teeth", "whale", "thick", "brush", "flash", "spoon", "storm", "frost"];
 
   /* Describer: guess the thing from clues (easiest clue last) */
   BP.RIDDLES = [
@@ -82,6 +94,36 @@
     { w: "tree", c: ["It is tall.", "It has a trunk and branches.", "Birds build nests in it."] },
     { w: "lemon", c: ["It is a fruit.", "It is yellow.", "It tastes very sour."] },
     { w: "whale", c: ["It lives in the sea.", "It is the biggest animal.", "It sprays water from its head."] },
+    { w: "kangaroo", c: ["It is an animal from Australia.", "It has strong back legs.", "It carries its baby in a pouch."] },
+    { w: "dinosaur", c: ["It lived a very long time ago.", "Some were bigger than a house.", "We find its bones in the ground."] },
+    { w: "volcano", c: ["It is a kind of mountain.", "It can be very hot inside.", "Lava can pour out of its top."] },
+    { w: "rainbow", c: ["You see it in the sky.", "It comes after rain when the sun shines.", "It has red, orange, yellow, green, blue and purple."] },
+    { w: "octopus", c: ["It lives in the sea.", "It can squirt ink.", "It has eight arms."] },
+    { w: "turtle", c: ["It moves slowly.", "It can pull its head inside.", "It has a hard shell on its back."] },
+    { w: "cheese", c: ["You can eat it.", "It is made from milk.", "Mice love it in cartoons."] },
+    { w: "egg", c: ["It can be white or brown.", "It has a yellow yolk inside.", "A hen lays it."] },
+    { w: "camel", c: ["It lives in the desert.", "It can go a long time without water.", "It has a hump on its back."] },
+    { w: "zebra", c: ["It looks a bit like a horse.", "It lives in Africa.", "It has black and white stripes."] },
+    { w: "shark", c: ["It lives in the ocean.", "It has a fin on its back.", "It has lots of sharp teeth."] },
+    { w: "crab", c: ["It lives near the sea.", "It walks sideways.", "It has two big claws."] },
+    { w: "nest", c: ["It is in a tree.", "It is made of twigs and grass.", "Baby birds live in it."] },
+    { w: "snake", c: ["It is long.", "It has no legs.", "It says hiss."] },
+    { w: "tent", c: ["You take it camping.", "It folds up small.", "You sleep in it outside."] },
+    { w: "guitar", c: ["It makes music.", "It has strings.", "You strum it with your fingers."] },
+    { w: "drum", c: ["It makes music.", "It goes boom, boom.", "You hit it with sticks."] },
+    { w: "watch", c: ["You wear it.", "It goes on your wrist.", "It tells the time."] },
+    { w: "kite", c: ["It has a long string.", "It needs wind.", "It flies high in the sky."] },
+    { w: "bus", c: ["It has wheels.", "Lots of people ride in it.", "Some children ride it to school."] },
+    { w: "milk", c: ["You drink it.", "It is white.", "It comes from a cow."] },
+    { w: "rain", c: ["It falls from the sky.", "It makes puddles.", "It comes from clouds."] },
+    { w: "ear", c: ["It is part of your body.", "You have two of them.", "You hear with it."] },
+    { w: "nose", c: ["It is part of your face.", "It is in the middle.", "You smell with it."] },
+    { w: "koala", c: ["It lives in Australia.", "It sleeps in trees most of the day.", "It looks like a grey teddy bear and eats leaves."] },
+    { w: "ladybug", c: ["It is a tiny insect.", "It can fly.", "It is red with black spots."] },
+    { w: "pumpkin", c: ["It grows on a vine.", "It is big, round and orange.", "You can carve a face in it."] },
+    { w: "magnet", c: ["It is made of metal.", "It pulls on some things.", "Paper clips stick to it."] },
+    { w: "squirrel", c: ["It lives in trees.", "It has a big fluffy tail.", "It hides nuts for the winter."] },
+    { w: "candle", c: ["It is made of wax.", "It has a wick.", "You light it and it glows."] },
   ];
 
   /* Stories (original) with comprehension questions. */
@@ -169,14 +211,43 @@
     "The/ little:a frog:n hops:v ./",
     "Dad:n paints:v the/ blue:a door:n ./",
     "The/ shiny:a fish:n swims:v ./",
+    "A/ yellow:a duck:n swims:v ./",
+    "The/ sleepy:a bear:n yawns:v ./",
+    "Grandma:n bakes:v warm:a bread:n ./",
+    "The/ brave:a firefighter:n climbs:v ./",
+    "My/ brother:n kicks:v the/ ball:n ./",
+    "The/ noisy:a monkey:n swings:v ./",
+    "Lily:n draws:v a/ pretty:a flower:n ./",
+    "The/ cold:a snow:n melts:v ./",
+    "Our/ puppy:n chews:v my/ old:a shoe:n ./",
+    "Ben:n builds:v a/ tall:a tower:n ./",
+    "The/ bright:a sun:n shines:v ./",
+    "A/ hungry:a rabbit:n nibbles:v carrots:n ./",
+    "The/ farmer:n feeds:v the/ pigs:n ./",
+    "We/ sing:v a/ silly:a song:n ./",
+    "The/ soft:a kitten:n purrs:v ./",
+    "Mia:n rides:v her/ red:a bike:n ./",
+    "The/ huge:a whale:n dives:v ./",
+    "Leo:n washes:v the/ dirty:a dishes:n ./",
+    "The/ pilot:n flies:v a/ big:a plane:n ./",
+    "The/ kind:a nurse:n helps:v ./",
+    "A/ tiny:a spider:n spins:v a/ web:n ./",
+    "The/ wet:a dog:n shakes:v ./",
+    "Sam:n eats:v a/ juicy:a peach:n ./",
+    "The/ loud:a drum:n booms:v ./",
   ];
 
   BP.OPPOSITES = [
     ["happy", "sad"], ["big", "small"], ["hot", "cold"], ["fast", "slow"], ["clean", "dirty"], ["early", "late"],
     ["strong", "weak"], ["open", "closed"], ["up", "down"], ["day", "night"], ["wet", "dry"], ["full", "empty"],
     ["loud", "quiet"], ["tall", "short"], ["old", "new"], ["in", "out"], ["push", "pull"], ["light", "dark"],
+    ["hard", "soft"], ["sweet", "sour"], ["awake", "asleep"], ["laugh", "cry"], ["thick", "thin"], ["left", "right"],
+    ["start", "finish"], ["above", "below"], ["give", "take"], ["near", "far"], ["win", "lose"], ["smooth", "rough"],
+    ["front", "back"], ["first", "last"], ["same", "different"], ["come", "go"], ["catch", "throw"], ["remember", "forget"],
   ];
-  BP.OPP_PICS = { happy: "😄", sad: "😢", big: "🐘", small: "🐭", hot: "🔥", cold: "🧊", fast: "🐇", slow: "🐢", day: "☀️", night: "🌙", up: "⬆️", down: "⬇️", wet: "🌧️", dry: "🏜️", full: "🍯", empty: "🫙", loud: "📢", quiet: "🤫", open: "📖", closed: "📕", clean: "🛁", dirty: "🐷", old: "👴", new: "👶", tall: "🦒", short: "🐁", strong: "💪", weak: "🥱", light: "💡", dark: "🌑", in: "📥", out: "📤", early: "🌅", late: "🌃" };
+  BP.OPP_PICS = { happy: "😄", sad: "😢", big: "🐘", small: "🐭", hot: "🔥", cold: "🧊", fast: "🐇", slow: "🐢", day: "☀️", night: "🌙", up: "⬆️", down: "⬇️", wet: "🌧️", dry: "🏜️", full: "🍯", empty: "🫙", loud: "📢", quiet: "🤫", open: "📖", closed: "📕", clean: "🛁", dirty: "🐷", old: "👴", new: "👶", tall: "🦒", short: "🐁", strong: "💪", weak: "🥱", light: "💡", dark: "🌑", in: "📥", out: "📤", early: "🌅", late: "🌃",
+    hard: "🪨", soft: "🧸", sweet: "🍬", sour: "🍋", awake: "😃", asleep: "😴", laugh: "😂", cry: "😭", thick: "📚", thin: "📄",
+    left: "⬅️", right: "➡️", start: "🚦", finish: "🏁" };
 
   /* Sorting sets for science and words */
   BP.SORTS = {
@@ -186,12 +257,18 @@
         { id: "ocean", name: "Ocean", emoji: "🌊", c: "#1c8fd6" },
         { id: "jungle", name: "Jungle", emoji: "🌴", c: "#2e9d4f" },
         { id: "polar", name: "Snowy Poles", emoji: "❄️", c: "#5aa9c9" },
+        { id: "desert", name: "Desert", emoji: "🏜️", c: "#c9852b" },
+        { id: "forest", name: "Forest", emoji: "🌲", c: "#3f7d3a" },
       ],
       items: [
         ["cow", "🐮", "farm"], ["pig", "🐷", "farm"], ["sheep", "🐑", "farm"], ["hen", "🐔", "farm"], ["horse", "🐴", "farm"], ["goat", "🐐", "farm"],
         ["whale", "🐳", "ocean"], ["shark", "🦈", "ocean"], ["octopus", "🐙", "ocean"], ["crab", "🦀", "ocean"], ["dolphin", "🐬", "ocean"], ["fish", "🐠", "ocean"],
         ["monkey", "🐵", "jungle"], ["tiger", "🐯", "jungle"], ["parrot", "🦜", "jungle"], ["gorilla", "🦍", "jungle"], ["snake", "🐍", "jungle"], ["sloth", "🦥", "jungle"],
         ["penguin", "🐧", "polar"], ["polar bear", "🐻‍❄️", "polar"], ["seal", "🦭", "polar"], ["arctic fox", "🦊", "polar"],
+        ["turkey", "🦃", "farm"], ["duck", "🦆", "farm"], ["shrimp", "🦐", "ocean"], ["squid", "🦑", "ocean"],
+        ["leopard", "🐆", "jungle"], ["orangutan", "🦧", "jungle"],
+        ["camel", "🐫", "desert"], ["scorpion", "🦂", "desert"], ["lizard", "🦎", "desert"], ["roadrunner", "🐦", "desert"],
+        ["deer", "🦌", "forest"], ["owl", "🦉", "forest"], ["squirrel", "🐿️", "forest"], ["hedgehog", "🦔", "forest"], ["raccoon", "🦝", "forest"], ["badger", "🦡", "forest"], ["wolf", "🐺", "forest"],
       ],
     },
     food: {
@@ -206,6 +283,10 @@
         ["carrot", "🥕", "veg"], ["broccoli", "🥦", "veg"], ["corn", "🌽", "veg"], ["potato", "🥔", "veg"], ["cucumber", "🥒", "veg"], ["lettuce", "🥬", "veg"], ["pepper", "🫑", "veg"],
         ["bread", "🍞", "grain"], ["rice", "🍚", "grain"], ["noodles", "🍜", "grain"], ["pretzel", "🥨", "grain"], ["bagel", "🥯", "grain"],
         ["egg", "🥚", "protein"], ["milk", "🥛", "protein"], ["cheese", "🧀", "protein"], ["fish", "🐟", "protein"], ["beans", "🫘", "protein"], ["chicken", "🍗", "protein"],
+        ["cherries", "🍒", "fruit"], ["peach", "🍑", "fruit"], ["pineapple", "🍍", "fruit"], ["kiwi", "🥝", "fruit"], ["mango", "🥭", "fruit"], ["blueberries", "🫐", "fruit"], ["lemon", "🍋", "fruit"],
+        ["onion", "🧅", "veg"], ["eggplant", "🍆", "veg"], ["garlic", "🧄", "veg"], ["sweet potato", "🍠", "veg"],
+        ["pancakes", "🥞", "grain"], ["waffle", "🧇", "grain"], ["croissant", "🥐", "grain"], ["flatbread", "🫓", "grain"], ["oatmeal", "🥣", "grain"],
+        ["peanuts", "🥜", "protein"], ["steak", "🥩", "protein"], ["shrimp", "🍤", "protein"], ["butter", "🧈", "protein"],
       ],
     },
     float: {
@@ -216,6 +297,8 @@
       items: [
         ["duck toy", "🦆", "float"], ["leaf", "🍃", "float"], ["beach ball", "🏐", "float"], ["boat", "⛵", "float"], ["feather", "🪶", "float"], ["sponge", "🧽", "float"], ["apple", "🍎", "float"], ["wood log", "🪵", "float"], ["balloon", "🎈", "float"],
         ["rock", "🪨", "sink"], ["key", "🔑", "sink"], ["coin", "🪙", "sink"], ["anchor", "⚓", "sink"], ["spoon", "🥄", "sink"], ["ring", "💍", "sink"], ["nail", "🔩", "sink"], ["brick", "🧱", "sink"],
+        ["ice cube", "🧊", "float"], ["pencil", "✏️", "float"], ["orange", "🍊", "float"], ["surfboard", "🏄", "float"], ["tennis ball", "🎾", "float"], ["candle", "🕯️", "float"],
+        ["scissors", "✂️", "sink"], ["hammer", "🔨", "sink"], ["paper clip", "📎", "sink"], ["battery", "🔋", "sink"], ["fork", "🍴", "sink"], ["padlock", "🔒", "sink"], ["magnet", "🧲", "sink"],
       ],
     },
     living: {
@@ -226,6 +309,8 @@
       items: [
         ["dog", "🐶", "living"], ["tree", "🌳", "living"], ["flower", "🌻", "living"], ["bird", "🐦", "living"], ["mushroom", "🍄", "living"], ["baby", "👶", "living"], ["butterfly", "🦋", "living"], ["cactus", "🌵", "living"],
         ["rock", "🪨", "non"], ["car", "🚗", "non"], ["chair", "🪑", "non"], ["phone", "📱", "non"], ["ball", "⚽", "non"], ["robot", "🤖", "non"], ["cup", "🥤", "non"], ["book", "📖", "non"],
+        ["fish", "🐟", "living"], ["horse", "🐴", "living"], ["seedling", "🌱", "living"], ["ant", "🐜", "living"], ["whale", "🐳", "living"], ["cat", "🐱", "living"], ["frog", "🐸", "living"], ["tulip", "🌷", "living"],
+        ["teddy bear", "🧸", "non"], ["pencil", "✏️", "non"], ["clock", "⏰", "non"], ["shoe", "👟", "non"], ["kite", "🪁", "non"], ["cloud", "☁️", "non"], ["water", "💧", "non"], ["spoon", "🥄", "non"],
       ],
     },
     wordtypes: {
@@ -238,6 +323,59 @@
         ["dog", "🐶", "n"], ["school", "🏫", "n"], ["teacher", "🧑‍🏫", "n"], ["apple", "🍎", "n"], ["table", "🪑", "n"], ["friend", "🧒", "n"], ["ball", "⚽", "n"],
         ["run", "🏃", "v"], ["jump", "🦘", "v"], ["swim", "🏊", "v"], ["read", "📖", "v"], ["sing", "🎤", "v"], ["eat", "🍽️", "v"], ["sleep", "😴", "v"],
         ["happy", "😄", "a"], ["tall", "🦒", "a"], ["tiny", "🐜", "a"], ["blue", "🔵", "a"], ["soft", "🧸", "a"], ["loud", "📢", "a"], ["beautiful", "🌸", "a"],
+        ["house", "🏠", "n"], ["car", "🚗", "n"], ["tree", "🌳", "n"], ["bird", "🐦", "n"], ["pencil", "✏️", "n"], ["moon", "🌙", "n"], ["doctor", "🧑‍⚕️", "n"],
+        ["climb", "🧗", "v"], ["write", "✍️", "v"], ["dance", "💃", "v"], ["cook", "🍳", "v"], ["clap", "👏", "v"], ["laugh", "😂", "v"], ["fly", "🕊️", "v"],
+        ["cold", "🧊", "a"], ["fast", "🐆", "a"], ["sad", "😢", "a"], ["red", "🔴", "a"], ["fluffy", "🐑", "a"], ["sleepy", "🥱", "a"], ["shiny", "✨", "a"],
+      ],
+    },
+    /* Grade 1: plant or animal (K-LS1-1) */
+    plantanimal: {
+      bins: [
+        { id: "plant", name: "Plant", emoji: "🌱", c: "#2e9d4f" },
+        { id: "animal", name: "Animal", emoji: "🐾", c: "#c96a2b" },
+      ],
+      items: [
+        ["tree", "🌳", "plant"], ["sunflower", "🌻", "plant"], ["cactus", "🌵", "plant"], ["tulip", "🌷", "plant"], ["palm tree", "🌴", "plant"], ["clover", "☘️", "plant"], ["rose", "🌹", "plant"], ["pine tree", "🌲", "plant"], ["herbs", "🌿", "plant"],
+        ["dog", "🐶", "animal"], ["bird", "🐦", "animal"], ["fish", "🐟", "animal"], ["butterfly", "🦋", "animal"], ["snake", "🐍", "animal"], ["frog", "🐸", "animal"], ["ladybug", "🐞", "animal"], ["horse", "🐴", "animal"], ["bee", "🐝", "animal"], ["whale", "🐳", "animal"],
+      ],
+    },
+    /* Grade 3: animal groups */
+    animalgroups: {
+      bins: [
+        { id: "mammal", name: "Mammal", emoji: "🐻", c: "#b0663a" },
+        { id: "bird", name: "Bird", emoji: "🪶", c: "#3b82c4" },
+        { id: "fish", name: "Fish", emoji: "🐟", c: "#1c9aa0" },
+        { id: "reptile", name: "Reptile", emoji: "🦎", c: "#5c8a2e" },
+      ],
+      items: [
+        ["dog", "🐶", "mammal"], ["cow", "🐮", "mammal"], ["whale", "🐳", "mammal"], ["bat", "🦇", "mammal"], ["monkey", "🐵", "mammal"], ["elephant", "🐘", "mammal"], ["dolphin", "🐬", "mammal"], ["mouse", "🐭", "mammal"],
+        ["penguin", "🐧", "bird"], ["owl", "🦉", "bird"], ["parrot", "🦜", "bird"], ["eagle", "🦅", "bird"], ["duck", "🦆", "bird"], ["flamingo", "🦩", "bird"], ["chicken", "🐔", "bird"],
+        ["shark", "🦈", "fish"], ["clownfish", "🐠", "fish"], ["pufferfish", "🐡", "fish"], ["salmon", "🐟", "fish"],
+        ["snake", "🐍", "reptile"], ["turtle", "🐢", "reptile"], ["lizard", "🦎", "reptile"], ["crocodile", "🐊", "reptile"], ["T. rex", "🦖", "reptile"],
+      ],
+    },
+    /* Grade 2: solid, liquid or gas (2-PS1-1) */
+    states: {
+      bins: [
+        { id: "solid", name: "Solid", emoji: "🧱", c: "#8a6d4b" },
+        { id: "liquid", name: "Liquid", emoji: "💧", c: "#1c8fd6" },
+        { id: "gas", name: "Gas", emoji: "💨", c: "#8b9bb4" },
+      ],
+      items: [
+        ["rock", "🪨", "solid"], ["ice cube", "🧊", "solid"], ["brick", "🧱", "solid"], ["book", "📖", "solid"], ["spoon", "🥄", "solid"], ["chair", "🪑", "solid"], ["coin", "🪙", "solid"], ["apple", "🍎", "solid"],
+        ["water", "💧", "liquid"], ["milk", "🥛", "liquid"], ["juice", "🧃", "liquid"], ["honey", "🍯", "liquid"], ["soup", "🍲", "liquid"], ["oil", "🛢️", "liquid"], ["rain", "🌧️", "liquid"],
+        ["steam", "♨️", "gas"], ["air in a balloon", "🎈", "gas"], ["wind", "🌬️", "gas"], ["bubbles of air", "🫧", "gas"],
+      ],
+    },
+    /* Grade 3: magnets (3-PS2-3) */
+    magnets: {
+      bins: [
+        { id: "yes", name: "Sticks to a magnet", emoji: "🧲", c: "#d64545" },
+        { id: "no", name: "Doesn't stick", emoji: "🚫", c: "#6b7280" },
+      ],
+      items: [
+        ["paper clip", "📎", "yes"], ["iron nail", "🔩", "yes"], ["scissors", "✂️", "yes"], ["frying pan", "🍳", "yes"], ["safety pin", "🧷", "yes"], ["steel can", "🥫", "yes"], ["another magnet", "🧲", "yes"],
+        ["wood", "🪵", "no"], ["paper", "📄", "no"], ["rubber duck", "🦆", "no"], ["glass", "🥛", "no"], ["teddy bear", "🧸", "no"], ["pencil", "✏️", "no"], ["apple", "🍎", "no"], ["feather", "🪶", "no"], ["gold ring", "💍", "no"],
       ],
     },
   };

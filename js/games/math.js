@@ -2,7 +2,7 @@
 (function (BP) {
   "use strict";
   const { h, frag, shuffle, pick, between } = BP;
-  const THINGS = ["🍎", "⭐", "🐥", "🍓", "🎈", "🐞", "🌸", "🍪", "🐟", "🚗", "🦋", "🍩"];
+  const THINGS = ["🍎", "⭐", "🐥", "🍓", "🎈", "🐞", "🌸", "🍪", "🐟", "🚗", "🦋", "🍩", "🐢", "🍋", "🧁", "🐝", "🌻", "🍒", "🐸", "⚽", "🦆", "🍄"];
 
   /** 4 nearby numeric options including the answer, never negative. */
   function nearby(ans, n = 4, spread = 3) {

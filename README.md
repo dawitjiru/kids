@@ -1,6 +1,6 @@
 # BrightPath Kids
 
-Learning games for ages 3–9: phonics, reading, spelling, grammar, math, science, coding and art. There are 25 games in six worlds, plus rewards, themes and a parent zone.
+Learning games for ages 3–9: phonics, reading, spelling, grammar, math, science, coding and art. There are 26 games in six worlds, plus rewards, themes and a parent zone.
 
 - **No build step and no dependencies.** Open `index.html` directly, or serve the folder (for example with GitHub Pages).
 - **Private by design.** There are no ads or trackers. Progress is saved on the device, and with parent accounts switched on it is also saved to the parent's account (see below).
@@ -14,8 +14,8 @@ Learning games for ages 3–9: phonics, reading, spelling, grammar, math, scienc
 | 🔤 Letter Land | Letter Pop · Sound Safari (first, last and middle sounds) · Letter Partners |
 | 📚 Word Woods | Word Builder (including Listen & Spell with the Grade 2 list) · What Am I? · Story Time (read-along stories with follow-up questions) · Phonics Fun · Word Detective · Opposite Pairs · Word Sort |
 | 🔢 Number Mountain | Count & Tap (to base-ten blocks) · Math Racer (+, −, ×, ÷) · Math Lab (hands-on story problems) · Croc Compare · Tick-Tock Time |
-| 🔬 Discovery Lab | Body Builder (face and body labelling) · Animal Homes · Healthy Plate · Sink or Float? · Alive or Not? |
-| 🤖 Robot Bay | Robo Path (15 coding puzzles: sequences, then loops) · Pattern Machine |
+| 🔬 Discovery Lab | Body Builder (face and body labelling) · Animal Homes (up to six habitats) · Healthy Plate · Sink or Float? · Alive or Not? · Science Sort (plant or animal, solid/liquid/gas, animal groups, magnets) |
+| 🤖 Robot Bay | Robo Path (15 coding puzzles: sequences, then loops; each board can appear mirrored or flipped) · Pattern Machine |
 | 🎨 Puzzle Park | Memory Match · Shapes & Colors · Paint Studio |
 
 Every game has graded levels, and a child only gets the levels for their class, which a grown-up sets. Where a game has nothing for that class, it offers the class just below as review; games with neither are hidden, and nothing harder is ever shown. Getting 2 or more stars moves the child to the next level of their class. Pip, the mascot, reads every instruction aloud using the browser's speech voices, so children who can't read yet can still play.
@@ -35,6 +35,22 @@ Every game has graded levels, and a child only gets the levels for their class, 
 
   Fill-in levels end every third round with a "read it" round: read the word, then tap its picture.
 - **Math Lab** has children build each problem before answering a follow-up question: fill a basket (Pre-K), a ten frame for adding and taking away (K), tens and ones blocks (Grade 1), number line hops (Grade 2), and arrays and fraction bars (Grade 3).
+
+### How much there is
+
+Each game draws its rounds from a larger pool, so replays feel new:
+
+| Game | Pool |
+| --- | --- |
+| Story Time | 8–9 stories for every class (42 in all) |
+| Phonics Fun | 16 to 41 picture words per level |
+| Sound Safari | 140 picture words, at least 2 for every letter (except x) |
+| Word Builder | 34–40 words per level; Listen & Spell has 40 |
+| What Am I? | 54 riddles |
+| Word Detective | 40 sentences |
+| Opposite Pairs | 36 pairs |
+| Sorting games | 16–45 items per set |
+| Math games, Math Lab, Pattern Machine | numbers are generated fresh each round, with 6–14 picture themes |
 
 ### Reading voices
 

@@ -72,7 +72,16 @@
     }
     return 99;
   }
-  BP.ROBO = { PUZZLES, solve };
+  /** A puzzle drawn mirrored and/or flipped, so each level has up to four
+      boards with the same difficulty. Tests turn this off with BP.ROBO.vary. */
+  function variant(p) {
+    if (!BP.ROBO.vary) return p;
+    let map = p.map;
+    if (Math.random() < 0.5) map = map.map((r) => [...r].reverse().join(""));
+    if (Math.random() < 0.5) map = [...map].reverse();
+    return { ...p, map };
+  }
+  BP.ROBO = { PUZZLES, solve, variant, vary: true };
 
   BP.registerGame({
     id: "robo-path",
@@ -85,7 +94,7 @@
     levels: PUZZLES.map((p, i) => ({ name: p.name, g: [0, 1, 2, 2, 3, 3, 3, 3][i] ?? 4, std: i < 8 ? "CSTA 1A-AP-10" : "CSTA 1B-AP-10" })),
     unlockAt: 1,
     play(api) {
-      const puzzle = PUZZLES[api.level - 1];
+      const puzzle = variant(PUZZLES[api.level - 1]);
       const P = parse(puzzle);
       const loops = !!puzzle.loops;
       const par = solve(puzzle, loops);
@@ -285,6 +294,11 @@
     ["🐶", "🐱", "🐰", "🐸", "🐵", "🐼"],
     ["⭐", "❤️", "🔷", "🔺", "🌙", "☀️"],
     ["🚗", "🚌", "🚲", "🚀", "⛵", "🚂"],
+    ["🌸", "🌻", "🌷", "🍀", "🍄", "🌵"],
+    ["🐟", "🐙", "🦀", "🐳", "🐢", "🦈"],
+    ["⚽", "🏀", "🎾", "🏈", "🏐", "⚾"],
+    ["☀️", "☁️", "🌧️", "⛄", "🌈", "⚡"],
+    ["🎸", "🥁", "🎺", "🎻", "🎹", "🎷"],
   ];
   const UNITS = { 1: ["AB"], 2: ["AAB", "ABB", "AB"], 3: ["ABC", "AABB", "ABBC", "ABAC"] };
   BP.registerGame({

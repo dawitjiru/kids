@@ -205,5 +205,176 @@
         { q: "What is the lesson of the story?", a: "Careful work pays off.", o: ["Careful work pays off.", "Fast is always best.", "Storms are fun."] },
       ],
     },
+    /* ---------- more Pre-K ---------- */
+    {
+      t: "The Snowman", pic: "⛄❄️", g: 0,
+      s: ["It is cold outside.", "Snow falls on the ground.", "Zara makes a snowman.", "She gives him a carrot nose."],
+      q: [
+        { q: "What falls on the ground?", a: "snow", o: ["snow", "leaves", "apples"], e: ["❄️", "🍂", "🍎"] },
+        { q: "What does Zara make?", a: "a snowman", o: ["a snowman", "a cake", "a kite"], e: ["⛄", "🎂", "🪁"] },
+        { q: "What is the snowman's nose?", a: "a carrot", o: ["a carrot", "a banana", "a button"], e: ["🥕", "🍌", "🔘"] },
+      ],
+    },
+    {
+      t: "Puppy's Ball", pic: "🐶⚽", g: 0,
+      s: ["Puppy has a blue ball.", "The ball rolls under the bed.", "Puppy looks and looks.", "There it is! Puppy is happy."],
+      q: [
+        { q: "What does Puppy have?", a: "a ball", o: ["a ball", "a bone", "a hat"], e: ["⚽", "🦴", "🎩"] },
+        { q: "Where does the ball go?", a: "under the bed", o: ["under the bed", "up a tree", "in the sea"], e: ["🛏️", "🌳", "🌊"] },
+        { q: "How does Puppy feel at the end?", a: "happy", o: ["happy", "sad", "sleepy"], e: ["😄", "😢", "😴"] },
+      ],
+    },
+    {
+      t: "Bath Time", pic: "🛁🦆", g: 0,
+      s: ["Ben gets in the bath.", "He has a yellow duck.", "Bubbles go pop, pop, pop!", "Now Ben is clean."],
+      q: [
+        { q: "Where is Ben?", a: "in the bath", o: ["in the bath", "in the car", "in bed"], e: ["🛁", "🚗", "🛏️"] },
+        { q: "What toy does Ben have?", a: "a duck", o: ["a duck", "a train", "a ball"], e: ["🦆", "🚂", "⚽"] },
+        { q: "What go pop, pop, pop?", a: "bubbles", o: ["bubbles", "balloons", "corn"], e: ["🫧", "🎈", "🌽"] },
+      ],
+    },
+    {
+      t: "Lunch for Ladybug", pic: "🐞🍃", g: 0,
+      s: ["Ladybug is hungry.", "She finds a green leaf.", "Munch, munch, munch!", "Now Ladybug is full."],
+      q: [
+        { q: "Who is hungry?", a: "Ladybug", o: ["Ladybug", "Bee", "Snail"], e: ["🐞", "🐝", "🐌"] },
+        { q: "What does she find?", a: "a leaf", o: ["a leaf", "a cake", "a shoe"], e: ["🍃", "🎂", "👟"] },
+        { q: "What color is the leaf?", a: "green", o: ["green", "red", "blue"], e: ["🟩", "🟥", "🟦"] },
+      ],
+    },
+    /* ---------- more Kindergarten ---------- */
+    {
+      t: "Tom's Tall Tower", pic: "🧱🐱", g: 1,
+      s: ["Tom has ten blocks.", "He puts one block on top of another.", "The tower gets tall.", "Then his cat jumps up.", "Crash! The blocks fall down.", "Tom laughs and builds again."],
+      q: [
+        { q: "How many blocks does Tom have?", a: "ten", o: ["ten", "two", "five"] },
+        { q: "Who knocks the tower down?", a: "his cat", o: ["his cat", "his dog", "his mom"], e: ["🐱", "🐶", "👩"] },
+        { type: "order", q: "Put the story in order.", steps: ["Tom builds a tower.", "The cat jumps up.", "The blocks fall down."] },
+        { type: "find", q: "Tap the sentence that tells what Tom does at the end.", a: 5 },
+      ],
+    },
+    {
+      t: "Fox Finds a Friend", pic: "🦊🦔", g: 1,
+      s: ["Fox lives in the woods.", "Fox has no one to play with.", "One day, Fox sees a hedgehog.", "\"Do you want to play?\" asks Fox.", "\"Yes!\" says Hedgehog.", "Now they play every day."],
+      q: [
+        { q: "Where does Fox live?", a: "in the woods", o: ["in the woods", "in the sea", "in a house"], e: ["🌲", "🌊", "🏠"] },
+        { q: "Who does Fox meet?", a: "a hedgehog", o: ["a hedgehog", "a bear", "a frog"], e: ["🦔", "🐻", "🐸"] },
+        { type: "find", q: "Tap the sentence where Fox asks a question.", a: 3 },
+        { q: "How does Fox feel at the end?", a: "happy", o: ["happy", "lonely", "angry"], e: ["😄", "😔", "😠"] },
+      ],
+    },
+    {
+      t: "Picnic Day", pic: "🧺🐜", g: 1,
+      s: ["Dad and Kai go on a picnic.", "They bring sandwiches and grapes.", "They sit on a big blanket.", "Some ants come to eat too!", "Kai gives the ants a crumb.", "What a fun day."],
+      q: [
+        { q: "What do they bring?", a: "sandwiches and grapes", o: ["sandwiches and grapes", "pizza and cake", "soup and rice"] },
+        { q: "Who comes to eat too?", a: "ants", o: ["ants", "bees", "ducks"], e: ["🐜", "🐝", "🦆"] },
+        { type: "order", q: "Put the story in order.", steps: ["They sit on a blanket.", "Ants come to eat.", "Kai gives the ants a crumb."] },
+      ],
+    },
+    {
+      t: "Grandma's Garden", pic: "🥕🐰", g: 1,
+      s: ["Grandma grows carrots in her garden.", "A rabbit hops in.", "The rabbit eats a carrot.", "Grandma puts up a little fence.", "Now the carrots are safe.", "Grandma gives the rabbit some lettuce."],
+      q: [
+        { q: "What does Grandma grow?", a: "carrots", o: ["carrots", "apples", "corn"], e: ["🥕", "🍎", "🌽"] },
+        { type: "find", q: "Tap the sentence that tells how Grandma keeps the carrots safe.", a: 3 },
+        { q: "What does the rabbit get at the end?", a: "lettuce", o: ["lettuce", "a carrot", "a cookie"], e: ["🥬", "🥕", "🍪"] },
+        { q: "What kind of person is Grandma?", a: "kind", o: ["kind", "mean", "scared"] },
+      ],
+    },
+    /* ---------- more Grade 1 ---------- */
+    {
+      t: "The Class Pet", pic: "🐹🏫", g: 2,
+      s: ["Our class has a hamster named Peanut.", "Each week, one student takes care of him.", "This week it is Ava's turn.", "She fills his water bottle and gives him seeds.", "She also cleans his cage.", "Peanut runs on his wheel as if to say thank you.", "Ava feels proud of her job."],
+      q: [
+        { q: "What kind of pet is Peanut?", a: "a hamster", o: ["a hamster", "a fish", "a bird"], e: ["🐹", "🐟", "🐦"] },
+        { q: "Whose turn is it this week?", a: "Ava's", o: ["Ava's", "Leo's", "the teacher's"] },
+        { type: "find", q: "Tap the sentence that tells what Ava gives Peanut.", a: 3 },
+        { type: "order", q: "Put Ava's jobs in order.", steps: ["She fills the water bottle.", "She cleans the cage.", "Peanut runs on his wheel."] },
+        { q: "How does Ava feel?", a: "proud", o: ["proud", "scared", "bored"] },
+      ],
+    },
+    {
+      t: "Our Sun Is a Star", pic: "☀️⭐🌍", g: 2,
+      s: ["The sun is a star.", "It looks big because it is close to Earth.", "Other stars look tiny because they are very far away.", "The sun gives us light and keeps us warm.", "Plants need sunlight to grow.", "Never look right at the sun, because it can hurt your eyes."],
+      q: [
+        { q: "What is the sun?", a: "a star", o: ["a star", "a planet", "a cloud"] },
+        { q: "Why do other stars look tiny?", a: "they are far away", o: ["they are far away", "they are cold", "they are asleep"] },
+        { type: "find", q: "Tap the sentence that tells how to stay safe.", a: 5 },
+        { q: "What needs sunlight to grow?", a: "plants", o: ["plants", "rocks", "toys"], e: ["🌱", "🪨", "🧸"] },
+      ],
+    },
+    {
+      t: "Leo's Loose Tooth", pic: "🦷🍎", g: 2,
+      s: ["Leo's front tooth was wiggly.", "He wiggled it at breakfast.", "He wiggled it at school.", "At lunch, he bit into a crunchy apple.", "Pop! The tooth came out.", "Leo smiled a big gap-tooth smile.", "A new tooth will grow in its place."],
+      q: [
+        { q: "Which tooth was wiggly?", a: "his front tooth", o: ["his front tooth", "his back tooth", "his dog's tooth"] },
+        { type: "order", q: "Put the story in order.", steps: ["Leo wiggled it at breakfast.", "Leo bit into an apple.", "The tooth came out."] },
+        { q: "What made the tooth come out?", a: "a crunchy apple", o: ["a crunchy apple", "a soft banana", "a cup of milk"], e: ["🍎", "🍌", "🥛"] },
+        { type: "find", q: "Tap the sentence that tells what will happen next.", a: 6 },
+      ],
+    },
+    /* ---------- more Grade 2 ---------- */
+    {
+      t: "How Frogs Grow", pic: "🥚🐸", g: 3,
+      s: ["A frog starts life as a tiny egg in a pond.", "Frogs lay hundreds of eggs in a jelly-like clump.", "After about a week, a tadpole wiggles out of each egg.", "A tadpole has a long tail and breathes with gills, like a fish.", "As it grows, it sprouts back legs and then front legs.", "Its tail gets shorter and shorter, and it grows lungs.", "Finally, it hops out of the water as a young frog.", "One day it will lay eggs of its own, and the cycle starts again."],
+      q: [
+        { type: "order", q: "Put the frog's life cycle in order.", steps: ["egg", "tadpole with a tail", "tadpole with legs", "young frog"] },
+        { q: "How does a tadpole breathe?", a: "with gills", o: ["with gills", "with lungs", "through its tail"] },
+        { type: "find", q: "Tap the sentence that tells what happens to the tail.", a: 5 },
+        { q: "What is the main idea?", a: "A frog changes as it grows.", o: ["A frog changes as it grows.", "Frogs are always green.", "Ponds are very deep."] },
+      ],
+    },
+    {
+      t: "The Lemonade Stand", pic: "🍋🥤⚽", g: 3,
+      s: ["Jada and Omar wanted to buy a new soccer ball.", "The ball cost ten dollars, but they only had four.", "\"Let's sell lemonade!\" said Jada.", "Omar made a colorful sign, and Jada squeezed the lemons.", "At first, nobody stopped.", "Then Omar had an idea: they moved the stand next to the park.", "Soon, thirsty soccer players lined up.", "By the end of the day, they had enough for the ball and two cookies."],
+      q: [
+        { q: "Why did they sell lemonade?", a: "to buy a soccer ball", o: ["to buy a soccer ball", "to buy lemons", "to clean the park"] },
+        { q: "How much more money did they need at the start?", a: "six dollars", o: ["six dollars", "four dollars", "ten dollars"] },
+        { type: "find", q: "Tap the sentence that tells how they solved their problem.", a: 5 },
+        { q: "What is the lesson?", a: "Don't give up; try a new idea.", o: ["Don't give up; try a new idea.", "Lemonade is sour.", "Soccer is the best sport."] },
+      ],
+    },
+    {
+      t: "Ruby and the Big Storm", pic: "⛈️🐕💙", g: 3,
+      s: ["Thunder rumbled, and Ruby's dog, Biscuit, hid under the bed.", "Biscuit was shaking.", "Ruby wanted to help, but she did not know how.", "She remembered that Biscuit loved his old blue blanket.", "She wrapped him in it and sat beside him on the floor.", "She hummed a soft song while the rain tapped on the roof.", "Slowly, Biscuit stopped shaking.", "When the storm passed, he licked Ruby's nose."],
+      q: [
+        { q: "Why did Biscuit hide?", a: "he was scared of the thunder", o: ["he was scared of the thunder", "he was playing a game", "he wanted a nap"] },
+        { type: "find", q: "Tap the sentence that shows Biscuit was feeling better.", a: 6 },
+        { type: "order", q: "Put the story in order.", steps: ["Biscuit hid under the bed.", "Ruby wrapped him in his blanket.", "Biscuit licked Ruby's nose."] },
+        { q: "Which word describes Ruby?", a: "caring", o: ["caring", "bossy", "lazy"] },
+      ],
+    },
+    /* ---------- more Grade 3 ---------- */
+    {
+      t: "Bats: Night Helpers", pic: "🦇🌙🍌", g: 4,
+      s: ["Many people think bats are scary, but bats are actually helpful animals.", "Bats are the only mammals that can truly fly.", "Most bats sleep during the day, hanging upside down in caves or trees.", "At night, they come out to hunt.", "Many bats find food by echolocation: they make high squeaks and listen for the echoes that bounce back.", "One little brown bat can eat hundreds of mosquitoes in a single night.", "Other bats drink nectar from flowers and spread pollen, which helps new fruit grow.", "Without bats, we would have more pests and fewer bananas, mangoes, and peaches."],
+      q: [
+        { q: "What is the main idea?", a: "Bats are helpful animals.", o: ["Bats are helpful animals.", "Bats are scary.", "Bats only live in caves."] },
+        { type: "find", q: "Tap the sentence that explains echolocation.", a: 4 },
+        { q: "What makes bats different from other mammals?", a: "they can truly fly", o: ["they can truly fly", "they have fur", "they sleep"] },
+        { q: "What does \"pests\" mean?", a: "animals that cause problems", o: ["animals that cause problems", "animals kept as pets", "kinds of fruit"] },
+      ],
+    },
+    {
+      t: "The Map in the Attic", pic: "🗺️🔦📦", g: 4,
+      s: ["On a rainy Saturday, Theo and his cousin Mei explored Grandpa's dusty attic.", "Under a pile of old coats, Mei found a rolled-up paper tied with string.", "It was a hand-drawn map of Grandpa's backyard, with an X beside the oak tree.", "The cousins grabbed a shovel and ran outside as soon as the rain stopped.", "They counted ten steps from the oak tree and began to dig.", "Their shovel hit something hard: a rusty tin box.", "Inside were Grandpa's old marbles and a note that said, \"The best treasure is time with family.\"", "Grandpa laughed and taught them a marble game that afternoon."],
+      q: [
+        { type: "order", q: "Put the story in order.", steps: ["They explored the attic.", "Mei found a map.", "They dug by the oak tree.", "They found a tin box."] },
+        { type: "find", q: "Tap the sentence that tells where the X was.", a: 2 },
+        { q: "What was in the box?", a: "marbles and a note", o: ["marbles and a note", "gold coins", "a toy car"] },
+        { q: "What is the theme of the story?", a: "Time with family is a treasure.", o: ["Time with family is a treasure.", "Attics are scary.", "Digging is hard work."] },
+      ],
+    },
+    {
+      t: "Plastic in the Ocean", pic: "🌊🐢♻️", g: 4,
+      s: ["Every year, millions of pounds of plastic end up in the ocean.", "Some of it comes from bags, bottles, and straws that blow away or wash down storm drains.", "Plastic does not rot like food does; it breaks into tiny pieces that can last hundreds of years.", "Sea turtles sometimes mistake floating bags for jellyfish, their favorite food.", "Seabirds and fish can swallow small bits of plastic too.", "The good news is that everyone can help.", "We can use reusable bottles and bags, recycle, and pick up litter at the beach.", "Small actions, done by many people, make a big difference."],
+      q: [
+        { q: "Why do sea turtles eat plastic bags?", a: "the bags look like jellyfish", o: ["the bags look like jellyfish", "the bags taste good", "the bags are warm"] },
+        { type: "find", q: "Tap the sentence that lists ways we can help.", a: 6 },
+        { q: "What is the author's purpose?", a: "to explain a problem and how to help", o: ["to explain a problem and how to help", "to tell a funny story", "to sell bottles"] },
+        { q: "What does \"reusable\" mean?", a: "can be used again", o: ["can be used again", "very small", "made of glass"] },
+      ],
+    },
   );
 })(window.BP);
