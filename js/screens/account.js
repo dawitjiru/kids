@@ -1,5 +1,7 @@
-/* Parent account screens: sign in / create account / forgot password,
-   new password (from the email link), parent PIN, and the super admin page. */
+/* Parent account screens: sign in / forgot password, activate (from the
+   admin's invitation email), new password (from the reset email), parent PIN,
+   and the super admin page. Parents can't sign themselves up: the super admin
+   invites them. */
 (function (BP) {
   "use strict";
   const { h, store } = BP;
@@ -23,54 +25,55 @@
     }
   }
 
-  /* ---------- sign in / create account / forgot password ---------- */
+  /** After sign-in the account's role decides the first screen. */
+  function landByRole() {
+    BP.toast(cloud.isAdmin ? "Welcome, super admin" : "Welcome back!", cloud.isAdmin ? "🛡️" : "👪");
+    if (!cloud.hasPin) BP.afterPin = cloud.isAdmin ? () => BP.go("/admin", true) : null;
+    BP.go(cloud.isAdmin ? "/admin" : store.profiles().length ? "/profiles" : "/", true);
+  }
+
+  /* ---------- sign in / forgot password ---------- */
   BP.route("/login", (app) => {
     BP.applyTheme("sunny");
-    let mode = "in"; // in | up | reset
+    let mode = "in"; // in | reset (parents join by invitation only)
     const wrap = h("div.screen.welcome.auth");
     app.append(wrap);
     const draw = () => {
       const email = h("input.sel.wide", { type: "email", autocomplete: "email", inputmode: "email", required: true, placeholder: "you@example.com" });
-      const pw = h("input.sel.wide", { type: "password", autocomplete: mode === "up" ? "new-password" : "current-password", minlength: 8, required: true });
-      const pw2 = h("input.sel.wide", { type: "password", autocomplete: "new-password", minlength: 8, required: true });
+      const pw = h("input.sel.wide", { type: "password", autocomplete: "current-password", required: true });
       const show = h("button.btn.small.ghost.show-pw", { type: "button", onclick: () => {
         const t = pw.type === "password" ? "text" : "password";
-        pw.type = pw2.type = t;
+        pw.type = t;
         show.textContent = t === "text" ? "Hide password" : "Show password";
       } }, "Show password");
       const msg = status();
-      const submit = h("button.btn.big.good.wide", { type: "submit" }, mode === "in" ? "Sign in" : mode === "up" ? "Create account" : "Send reset link");
+      if (cloud.linkError) say(msg, cloud.linkError), (cloud.linkError = null);
+      const submit = h("button.btn.big.good.wide", { type: "submit" }, mode === "in" ? "Sign in" : "Send reset link");
       const form = h("form.card.auth-card", { novalidate: true },
-        h("h1", mode === "in" ? "👪 Parent sign in" : mode === "up" ? "👪 Create your parent account" : "🔑 Reset your password"),
-        h("p.muted.lead2", mode === "in" ? "Grown-ups sign in to set up and manage their children." : mode === "up" ? "Your email must be approved by the BrightPath admin first." : "We'll email you a link to choose a new password."),
+        h("h1", mode === "in" ? "👪 Parent sign in" : "🔑 Reset your password"),
+        h("p.muted.lead2", mode === "in" ? "Grown-ups sign in to set up and manage their children." : "We'll email you a link to choose a new password."),
         field("Email", email),
-        mode !== "reset" ? field("Password", pw, mode === "up" ? "At least 8 characters." : null) : null,
-        mode === "up" ? field("Confirm password", pw2) : null,
+        mode !== "reset" ? field("Password", pw) : null,
         mode !== "reset" ? show : null,
         msg,
         submit,
         h("div.auth-links",
           mode !== "in" ? h("button.link", { type: "button", onclick: () => ((mode = "in"), draw()) }, "Back to sign in") : null,
           mode === "in" ? h("button.link", { type: "button", onclick: () => ((mode = "reset"), draw()) }, "Forgot password?") : null,
-          mode === "in" ? h("button.link", { type: "button", onclick: () => ((mode = "up"), draw()) }, "New parent? Create an account") : null,
         ),
+        mode === "in" ? h("p.muted.invite-note", "New parent? Ask the BrightPath admin for an invitation. It arrives by email and activates your account.") : null,
       );
       form.onsubmit = (e) => {
         e.preventDefault();
         const em = email.value.trim();
         if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) return say(msg, "Please enter your email address.");
-        if (mode !== "reset" && pw.value.length < (mode === "up" ? 8 : 1)) return say(msg, mode === "up" ? "Please use at least 8 characters." : "Please enter your password.");
-        if (mode === "up" && pw.value !== pw2.value) return say(msg, "The two passwords don't match.");
+        if (mode !== "reset" && !pw.value) return say(msg, "Please enter your password.");
         busy(submit, async () => {
           say(msg, "");
           try {
             if (mode === "in") {
               await cloud.signIn(em, pw.value);
-              BP.go("/", true);
-            } else if (mode === "up") {
-              const r = await cloud.signUp(em, pw.value);
-              if (r === "signed-in") BP.go("/", true);
-              else say(msg, `Almost done! We sent a confirmation link to ${em}. Open it on this device, then sign in.`, true);
+              landByRole();
             } else {
               await cloud.resetPassword(em);
               say(msg, `If ${em} has an account, a reset link is on its way.`, true);
@@ -85,6 +88,40 @@
       setTimeout(() => email.focus(), 60);
     };
     draw();
+  });
+
+  /* ---------- activate (from the invitation email) ---------- */
+  BP.route("/activate", (app) => {
+    BP.applyTheme("sunny");
+    if (!cloud.user) return BP.go("/login", true);
+    if (!cloud.needsPassword) return BP.go("/", true);
+    const pw = h("input.sel.wide", { type: "password", autocomplete: "new-password", minlength: 8 });
+    const pw2 = h("input.sel.wide", { type: "password", autocomplete: "new-password", minlength: 8 });
+    const msg = status();
+    const submit = h("button.btn.big.good.wide", { type: "submit" }, "Activate my account");
+    const form = h("form.card.auth-card", { novalidate: true },
+      h("h1", "🎉 Activate your account"),
+      h("p.muted.lead2", "You were invited to BrightPath Kids. Choose a password for ", h("b", cloud.user.email), ". You'll use it to sign in."),
+      h("input", { type: "email", value: cloud.user.email, autocomplete: "username", hidden: true, readonly: true }),
+      field("Password", pw, "At least 8 characters."), field("Confirm password", pw2), msg, submit,
+      h("p", { style: "margin-top:12px" }, h("button.link", { type: "button", onclick: () => BP.signOutFlow() }, "Not you? Sign out")));
+    form.onsubmit = (e) => {
+      e.preventDefault();
+      if (pw.value.length < 8) return say(msg, "Please use at least 8 characters.");
+      if (pw.value !== pw2.value) return say(msg, "The two passwords don't match.");
+      busy(submit, async () => {
+        try {
+          await cloud.updatePassword(pw.value);
+          BP.toast("Account activated", "🎉");
+          BP.grownUpUnlock();
+          landByRole();
+        } catch (err) {
+          say(msg, err.message);
+        }
+      });
+    };
+    app.append(h("div.screen.welcome.auth", brand(), form));
+    setTimeout(() => pw.focus(), 60);
   });
 
   /* ---------- new password (from the reset email) ---------- */
@@ -212,32 +249,65 @@
     const msg = status();
 
     async function load() {
-      const [f, a] = await Promise.all([cloud.sb.rpc("admin_families"), cloud.sb.from("approved_parents").select("email,note,added_at").order("added_at")]);
-      if (f.error || a.error) return say(msg, cloud.explain(f.error || a.error));
-      families = f.data;
-      approved = a.data;
+      let problem = null;
+      try {
+        const timeout = new Promise((_, no) => setTimeout(() => no(new Error("The server took too long to answer (15 s).")), 15000));
+        const [f, a] = await Promise.race([Promise.all([cloud.sb.rpc("admin_families"), cloud.sb.from("approved_parents").select("email,note,added_at").order("added_at")]), timeout]);
+        if (f.error || a.error) problem = f.error || a.error;
+        else {
+          families = f.data || [];
+          approved = a.data || [];
+        }
+      } catch (e) {
+        problem = e;
+      }
+      if (problem) {
+        // Show what went wrong instead of an endless "Loading…".
+        const why = h("p.form-msg");
+        say(why, `Couldn't load the admin data: ${cloud.explain(problem)}`);
+        console.warn("admin", problem);
+        return screen.replaceChildren(h("div.card.gate", h("div", { style: "font-size:56px" }, "⚠️"), h("h1", "Admin"), why,
+          h("p.muted", { style: "font-weight:700" }, (problem.code ? `Code ${problem.code}: ` : "") + (problem.message || "")),
+          h("div.row", { style: "justify-content:center;flex-wrap:wrap;margin-top:12px" },
+            h("button.btn.good", { onclick: () => (screen.replaceChildren(h("p.muted", "Loading…")), load()) }, "Try again"),
+            h("button.btn.ghost", { onclick: () => BP.go("/parents") }, "Parent zone"))));
+      }
       draw();
     }
 
     function draw() {
-      const joined = new Set(families.map((x) => x.email.toLowerCase()));
+      // A parent row appears when the invitation is sent; it counts as joined once they've signed in.
+      const joined = new Set(families.filter((x) => x.last_seen).map((x) => x.email.toLowerCase()));
       const kids = families.reduce((n, x) => n + Number(x.children), 0);
       const email = h("input.sel.wide", { type: "email", placeholder: "parent@example.com", "aria-label": "Parent email", autocomplete: "off" });
       const note = h("input.sel.wide", { placeholder: "Note (optional), e.g. Abebe family", "aria-label": "Note", maxlength: 200 });
-      const add = h("button.btn.good", { type: "submit" }, "➕ Approve");
+      const add = h("button.btn.good", { type: "submit" }, "✉️ Send invitation");
       const form = h("form.admin-add", { novalidate: true }, email, note, add);
       form.onsubmit = (e) => {
         e.preventDefault();
         const em = email.value.trim().toLowerCase();
         if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) return say(msg, "Enter a valid email address.");
+        if (joined.has(em)) return say(msg, `${em} has already activated their account.`);
         busy(add, async () => {
-          const { error } = await cloud.sb.from("approved_parents").insert({ email: em, note: note.value.trim() || null, added_by: cloud.user.id });
-          if (error) return say(msg, /duplicate/i.test(error.message) ? `${em} is already approved.` : cloud.explain(error));
-          say(msg, `${em} is approved. They can now create their account.`, true);
+          try {
+            await cloud.invite(em, note.value.trim());
+          } catch (err) {
+            await load();
+            return say(msg, err.message);
+          }
           await load();
+          say(msg, `Invitation sent to ${em}. They open the link in the email to activate their account.`, true);
         });
       };
-      const removeAccess = (em) => confirmSheet(`Remove access for ${em}?`, "They will no longer be able to sign in to their family. Their children's progress stays saved, and you can approve the email again later.", "Remove access", async () => {
+      const resend = (em, btn) => busy(btn, async () => {
+        try {
+          await cloud.invite(em);
+          say(msg, `Invitation sent again to ${em}.`, true);
+        } catch (err) {
+          say(msg, err.message);
+        }
+      });
+      const removeAccess = (em) => confirmSheet(`Remove access for ${em}?`, "They will no longer be able to sign in to their family. Their children's progress stays saved, and you can invite them again later.", "Remove access", async () => {
         const { error } = await cloud.sb.from("approved_parents").delete().eq("email", em);
         if (error) return say(msg, cloud.explain(error));
         say(msg, `${em} no longer has access.`, true);
@@ -245,29 +315,31 @@
       });
 
       screen.replaceChildren(
-        h("div.page-head", h("span.emoji", { style: "font-size:56px" }, "🛡️"), h("div", h("h1", "Admin"), h("p", { style: "font-weight:800" }, `Super admin: ${cloud.user.email}`)), h("span.spacer"), h("button.btn.ghost", { onclick: () => BP.go("/parents") }, BP.icon("back"), "Parent zone")),
-        h("div.card", h("div.kpis", kpi("Parents signed up", families.length), kpi("Children", kids), kpi("Approved emails", approved.length), kpi("Waiting to sign up", approved.filter((a) => !joined.has(a.email.toLowerCase())).length))),
+        h("div.page-head", h("span.emoji", { style: "font-size:56px" }, "🛡️"), h("div", h("h1", "Admin"), h("p", { style: "font-weight:800" }, `Super admin: ${cloud.user.email}`)), h("span.spacer"), h("div.row", { style: "flex-wrap:wrap" }, h("button.btn.ghost", { onclick: () => BP.go(store.profiles().length ? "/profiles" : "/welcome") }, "👪 My family"), h("button.btn.ghost", { onclick: () => BP.go("/parents") }, BP.icon("back"), "Parent zone"))),
+        h("div.card", h("div.kpis", kpi("Active parents", joined.size), kpi("Children", kids), kpi("Invited emails", approved.length), kpi("Not activated yet", approved.filter((a) => !joined.has(a.email.toLowerCase())).length))),
         h("div.card",
-          h("h2", "Approve a parent"),
-          h("p.muted", { style: "font-weight:700;margin:-6px 0 12px" }, "Only approved emails can create an account. Removing an email locks that parent out."),
+          h("h2", "Invite a parent"),
+          h("p.muted", { style: "font-weight:700;margin:-6px 0 12px" }, "Only you can add parents. They get an email with a link that activates their account. Removing an email locks that parent out."),
           form,
           msg,
           approved.length
-            ? h("div", { style: "overflow:auto;margin-top:12px" }, h("table.data", h("thead", h("tr", ["Email", "Note", "Status", "Approved", ""].map((t) => h("th", t)))), h("tbody", approved.map((a) => {
+            ? h("div", { style: "overflow:auto;margin-top:12px" }, h("table.data.invites", h("thead", h("tr", ["Email", "Note", "Status", "Invited", ""].map((t) => h("th", t)))), h("tbody", approved.map((a) => {
                 const isAdminEmail = a.email.toLowerCase() === (BP.CONFIG.superAdmin || "").toLowerCase();
-                return h("tr", h("td", a.email), h("td", a.note || h("span.muted", "–")), h("td", joined.has(a.email.toLowerCase()) ? "✅ Signed up" : "⏳ Not yet"), h("td", fmtDate(a.added_at)),
-                  h("td", isAdminEmail ? null : h("button.btn.small.ghost", { onclick: () => removeAccess(a.email) }, "Remove")));
+                const active = joined.has(a.email.toLowerCase());
+                const again = h("button.btn.small", { onclick: () => resend(a.email, again) }, "Resend invite");
+                return h("tr", h("td", a.email), h("td", a.note || h("span.muted", "–")), h("td", active ? "✅ Active" : "✉️ Invited"), h("td", fmtDate(a.added_at)),
+                  h("td", h("div.row.inv-actions", { style: "gap:6px;flex-wrap:nowrap" }, active ? null : again, isAdminEmail ? null : h("button.btn.small.ghost", { onclick: () => removeAccess(a.email) }, "Remove"))));
               }))))
-            : h("p.muted", { style: "margin-top:12px" }, "No parents approved yet."),
+            : h("p.muted", { style: "margin-top:12px" }, "No parents invited yet."),
         ),
         h("div.card",
           h("h2", "Families"),
           families.length
-            ? h("div", { style: "overflow:auto" }, h("table.data", h("thead", h("tr", ["Parent", "Children", "Joined", "Last seen", "Access", ""].map((t) => h("th", t)))), h("tbody", families.map((f) =>
-                h("tr", h("td", f.email, f.is_admin ? h("small.muted", " · admin") : null), h("td", String(f.children)), h("td", fmtDate(f.created_at)), h("td", fmtDate(f.last_seen)),
+            ? h("div", { style: "overflow:auto" }, h("table.data", h("thead", h("tr", ["Parent", "Children", "Invited", "Last seen", "Access", ""].map((t) => h("th", t)))), h("tbody", families.map((f) =>
+                h("tr", h("td", f.email, f.is_admin ? h("small.muted", " · admin") : null), h("td", String(f.children)), h("td", fmtDate(f.created_at)), h("td", f.last_seen ? fmtDate(f.last_seen) : "Not activated"),
                   h("td", f.is_admin || f.approved ? "✅" : "🚫 Removed"),
                   h("td", h("button.btn.small", { onclick: () => openFamily(f) }, "View")))))))
-            : h("p.muted", "No parents have signed up yet."),
+            : h("p.muted", "No parents yet."),
         ),
       );
     }

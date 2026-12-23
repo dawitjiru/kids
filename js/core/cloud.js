@@ -11,13 +11,34 @@
   const PIN_KEY = "brightpath-kids:pin";
   const base = () => location.origin + location.pathname;
 
+  const ACTIVATE = "brightpath-kids:activate";
+  /* Invitation links come back with the sign-in in the address (#access_token=…)
+     or an error (#error_description=…). Take them out before the app's router
+     or the Supabase client sees them. */
+  const linkIn = (() => {
+    const hp = new URLSearchParams(location.hash.replace(/^#/, ""));
+    if (!hp.get("access_token") && !hp.get("error_description")) return null;
+    history.replaceState(null, "", location.pathname + "#/");
+    return { access_token: hp.get("access_token"), refresh_token: hp.get("refresh_token"), type: hp.get("type"), error: hp.get("error_description") };
+  })();
+
   const sb = enabled
     ? window.supabase.createClient(C.supabaseUrl, C.supabaseKey, {
         auth: { flowType: "pkce", persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storageKey: "brightpath-kids-auth" },
       })
     : null;
 
-  const cloud = { enabled, sb, user: null, isAdmin: false, hasPin: false, recovery: false, online: navigator.onLine };
+  const cloud = { enabled, sb, user: null, isAdmin: false, hasPin: false, recovery: false, needsPassword: sessionStorage.getItem(ACTIVATE) === "1", linkError: linkIn?.error ? explain(linkIn.error) : null, online: navigator.onLine, syncError: null, syncedAt: 0 };
+  const syncFailed = (e) => {
+    cloud.syncError = explain(e) + (e?.code ? ` (code ${e.code})` : "");
+    console.warn("sync", e?.message || e);
+    BP.emit?.("sync");
+  };
+  const syncOK = () => {
+    cloud.syncError = null;
+    cloud.syncedAt = Date.now();
+    BP.emit?.("sync");
+  };
   BP.cloud = cloud;
 
   /* ---------- what was last uploaded, to spot local and remote changes ---------- */
@@ -42,7 +63,10 @@
   /* ---------- friendly errors ---------- */
   function explain(err) {
     const m = String(err?.message || err || "");
-    if (/BP_NOT_APPROVED|Database error saving new user/i.test(m)) return "This email hasn't been approved yet. Ask the BrightPath admin to add it, then try again.";
+    if (/BP_NOT_APPROVED|Database error saving new user/i.test(m)) return "This email hasn't been invited yet. Ask the BrightPath admin for an invitation.";
+    if (/expired|otp_expired|invalid.*(link|token)/i.test(m)) return "This link has expired or was already used. Ask the BrightPath admin to send a new invitation.";
+    if (/Signups not allowed|signup.*disabled/i.test(m)) return "New accounts are switched off in Supabase (Authentication → Sign In / Providers → Allow new users to sign up).";
+    if (/rate limit|only request this after|security purposes/i.test(m)) return "Supabase can only send a few emails at a time. Please wait a minute and try again.";
     if (/Invalid login credentials/i.test(m)) return "That email and password don't match.";
     if (/Email not confirmed/i.test(m)) return "Please confirm your email first. Check your inbox for the link.";
     if (/already registered|already been registered/i.test(m)) return "There's already an account for this email. Try signing in.";
@@ -64,7 +88,7 @@
       sb.from("children").select("id,data,updated_at").eq("parent_id", uid),
       sb.from("parents").select("settings").eq("id", uid).maybeSingle(),
     ]);
-    if (kids.error) throw kids.error;
+    if (kids.error) throw (syncFailed(kids.error), kids.error);
     if (sync.owner !== uid) resetSync(uid);
 
     // Players made on this device before anyone signed in.
@@ -94,6 +118,7 @@
     if (settings) sync.settings = fp({ ...store.settings, ...settings });
     saveSync();
     store.loadFamily(uid, out, settings);
+    syncOK();
     sb.from("parents").update({ last_seen: new Date().toISOString() }).eq("id", uid).then(() => {});
     return orphans;
   }
@@ -116,21 +141,24 @@
         .from("children")
         .upsert(snap.map(([p]) => ({ id: p.id, parent_id: uid, name: p.name.slice(0, 18) || "Explorer", grade: p.grade, data: p })))
         .select("id,updated_at");
-      if (error) return console.warn("sync", error.message);
+      if (error) return syncFailed(error);
       for (const [p, j] of snap) sync.json[p.id] = j;
       for (const r of data || []) sync.at[r.id] = r.updated_at;
     }
     const gone = Object.keys(sync.json).filter((id) => !ps.some((p) => p.id === id));
     if (gone.length) {
       const { error } = await sb.from("children").delete().in("id", gone);
-      if (!error) for (const id of gone) (delete sync.json[id], delete sync.at[id]);
+      if (error) return syncFailed(error);
+      for (const id of gone) (delete sync.json[id], delete sync.at[id]);
     }
     const s = fp(store.settings);
     if (s !== sync.settings) {
       const { error } = await sb.from("parents").update({ settings: store.settings }).eq("id", uid);
-      if (!error) sync.settings = s;
+      if (error) return syncFailed(error);
+      sync.settings = s;
     }
     saveSync();
+    syncOK();
   }
   cloud.pushNow = () => (clearTimeout(pushTimer), (pushing = pushing.then(push, push)));
 
@@ -198,15 +226,19 @@
     await afterSignIn(data.user);
     BP.grownUpUnlock?.();
   };
-  cloud.signUp = async (email, password) => {
-    const { data, error } = await sb.auth.signUp({ email: email.trim(), password, options: { emailRedirectTo: base() } });
+  /** Super admin: approve the email (if needed) and email the parent a one-time
+      link that activates their account. A separate, session-less client sends
+      it, so the admin stays signed in. */
+  let inviter = null;
+  cloud.invite = async (email, note) => {
+    const em = email.trim().toLowerCase();
+    const { error: aErr } = await sb.from("approved_parents").upsert({ email: em, note: note || null, added_by: cloud.user.id }, { onConflict: "email", ignoreDuplicates: true });
+    if (aErr) throw new Error(explain(aErr));
+    inviter ||= window.supabase.createClient(C.supabaseUrl, C.supabaseKey, {
+      auth: { flowType: "implicit", persistSession: false, autoRefreshToken: false, detectSessionInUrl: false, storageKey: "brightpath-kids-invite" },
+    });
+    const { error } = await inviter.auth.signInWithOtp({ email: em, options: { shouldCreateUser: true, emailRedirectTo: base() } });
     if (error) throw new Error(explain(error));
-    if (data.session) {
-      await afterSignIn(data.user);
-      BP.grownUpUnlock?.();
-      return "signed-in";
-    }
-    return "check-email";
   };
   cloud.resetPassword = async (email) => {
     const { error } = await sb.auth.resetPasswordForEmail(email.trim(), { redirectTo: base() });
@@ -216,6 +248,8 @@
     const { error } = await sb.auth.updateUser({ password });
     if (error) throw new Error(explain(error));
     cloud.recovery = false;
+    cloud.needsPassword = false;
+    sessionStorage.removeItem(ACTIVATE);
   };
   cloud.signOut = async () => {
     try {
@@ -223,7 +257,8 @@
     } catch {}
     await sb.auth.signOut().catch(() => {});
     cloud.user = null;
-    cloud.isAdmin = cloud.hasPin = false;
+    cloud.isAdmin = cloud.hasPin = cloud.needsPassword = false;
+    sessionStorage.removeItem(ACTIVATE);
     store.clearAll();
     resetSync(null);
     localStorage.removeItem(PIN_KEY);
@@ -237,10 +272,11 @@
   };
 
   /* ---------- route guard: who may see which screen ---------- */
-  const PUBLIC = ["/login", "/new-password"];
+  const PUBLIC = ["/login", "/new-password", "/activate"];
   BP.authGuard = (path) => {
     if (!enabled) return null;
     if (cloud.recovery) return path === "/new-password" ? null : "/new-password";
+    if (cloud.needsPassword && cloud.user) return path === "/activate" ? null : "/activate";
     if (!cloud.user) return PUBLIC.includes(path) ? null : "/login";
     if (path === "/login") return "/";
     if (!cloud.hasPin && path !== "/set-pin") return "/set-pin";
@@ -251,6 +287,13 @@
   cloud.ready = (async () => {
     if (!enabled) return;
     try {
+      if (linkIn?.access_token) {
+        // Opened from an email link: invitation (choose a password next) or reset.
+        const { error } = await sb.auth.setSession({ access_token: linkIn.access_token, refresh_token: linkIn.refresh_token });
+        if (error) cloud.linkError = explain(error);
+        else if (linkIn.type === "recovery") cloud.recovery = true;
+        else (cloud.needsPassword = true), sessionStorage.setItem(ACTIVATE, "1");
+      }
       const { data } = await sb.auth.getSession();
       // PKCE links come back as ?code=…; tidy the address bar afterwards.
       if (/[?&]code=/.test(location.search)) history.replaceState(null, "", location.pathname + location.hash);

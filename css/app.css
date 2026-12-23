@@ -1965,6 +1965,11 @@ input.sel:focus-visible {
   justify-content: space-between;
   gap: 8px 16px;
 }
+.invite-note {
+  margin: 6px 0 0;
+  font-weight: 700;
+  font-size: 0.95em;
+}
 button.link {
   font: inherit;
   font-weight: 800;
@@ -3570,5 +3575,44 @@ button.link {
   }
   body {
     background: #fff;
+  }
+}
+
+/* Invited parents: one small card per email on phones */
+@media (max-width: 640px) {
+  table.invites thead {
+    display: none;
+  }
+  table.invites,
+  table.invites tbody {
+    display: block;
+  }
+  table.invites tr {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 2px 10px;
+    padding: 10px 0;
+    border-bottom: 2px solid var(--line);
+  }
+  table.data.invites td {
+    display: block;
+    padding: 0;
+    border: 0;
+  }
+  table.invites td:nth-child(1) {
+    grid-column: 1 / -1;
+    font-weight: 800;
+    overflow-wrap: anywhere;
+  }
+  table.invites td:nth-child(2),
+  table.invites td:nth-child(4) {
+    font-size: 0.9em;
+    color: var(--ink-soft);
+  }
+  table.invites td:nth-child(5) {
+    grid-column: 1 / -1;
+  }
+  .inv-actions {
+    margin-top: 6px;
   }
 }

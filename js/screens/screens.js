@@ -136,7 +136,9 @@
           } }, BP.avatar(p, 96), h("b", p.name), h("small", `⭐ ${store.totalStars(p)} · ${store.GRADES[p.grade].name}`))),
           ps.length < 8 ? h("button.profile.add", { onclick: () => (BP.sfx("tap"), BP.addChild()), "aria-label": "New player (grown-ups only)" }, h("span.avatar", { style: "--size:96px" }, h("span.face", "➕")), h("b", "New player"), h("small", "🔐 Grown-ups")) : null,
         ),
-        h("button.btn.ghost.small", { onclick: () => BP.go("/parents") }, BP.icon("gear"), "Grown-ups"),
+        h("div.row", { style: "justify-content:center;flex-wrap:wrap" },
+          h("button.btn.ghost.small", { onclick: () => BP.go("/parents") }, BP.icon("gear"), "Grown-ups"),
+          BP.cloud?.isAdmin ? h("button.btn.ghost.small", { onclick: () => BP.go("/admin") }, "🛡️ Admin") : null),
       ),
     );
     app.querySelector(".logo .mascot").style.cssText = "width:96px;height:96px";
@@ -552,7 +554,10 @@
 
       const parts = [header, kids];
       if (BP.cloud?.user) parts.push(h("div.card.account",
-        h("div", h("h2", "Your account"), h("p.muted", { style: "font-weight:700" }, BP.cloud.user.email, BP.cloud.isAdmin ? " · Super admin" : "")),
+        h("div", h("h2", "Your account"), h("p.muted", { style: "font-weight:700" }, BP.cloud.user.email, BP.cloud.isAdmin ? " · Super admin" : ""),
+          BP.cloud.syncError
+            ? h("p.form-msg", "⚠️ Not saved to your account yet: " + BP.cloud.syncError)
+            : h("p.form-msg.good", BP.cloud.syncedAt ? "✅ Saved to your account" : navigator.onLine ? "Saving…" : "Offline: will save when you're back online")),
         h("div.row", { style: "flex-wrap:wrap" },
           BP.cloud.isAdmin ? h("button.btn.small.accent", { onclick: () => BP.go("/admin") }, "🛡️ Manage parents") : null,
           h("button.btn.small", { onclick: () => ((BP.afterPin = () => BP.go("/parents")), BP.go("/set-pin")) }, "🔐 Change PIN"),
