@@ -103,35 +103,57 @@
     } catch {}
   }
 
-  /* ---------- speech ---------- */
+  /* ---------- speech ----------
+     Six reading voices. Browsers only offer the voices installed on the
+     device, so each one gets its own device voice where there are enough
+     (a "she" or "he" voice as listed), plus its own pitch and speed. */
+  const VOICES = [
+    { id: "pixel", name: "Pixel", emoji: "🎈", blurb: "Bright and bubbly", like: "f", pitch: 1.3, rate: 1 },
+    { id: "leo", name: "Leo", emoji: "🦁", blurb: "Warm and calm", like: "m", pitch: 0.95, rate: 0.95 },
+    { id: "cypher", name: "Cypher", emoji: "🤖", blurb: "A cool robot", like: "m", pitch: 0.55, rate: 0.9 },
+    { id: "spark", name: "Spark", emoji: "⚡", blurb: "Quick and cheerful", like: "f", pitch: 1.55, rate: 1.1 },
+    { id: "rover", name: "Rover", emoji: "🐶", blurb: "Friendly and playful", like: "m", pitch: 1.2, rate: 1.03 },
+    { id: "nova", name: "Nova", emoji: "🌙", blurb: "A soft storyteller", like: "f", pitch: 1.05, rate: 0.88 },
+  ];
   const synth = window.speechSynthesis;
-  let voice = null;
-  function chooseVoice() {
+  const FEMALE = /female|aria|jenny|\bana\b|michelle|emma|sonia|libby|natasha|clara|samantha|\bava\b|allison|susan|karen|moira|tessa|fiona|victoria|zira|hazel|serena|kate|salli|joanna|kendra|kimberly|\bivy\b|\bamy\b|google us english/i;
+  const MALE = /\bmale\b|guy|davis|tony|jason|christopher|eric|ryan|thomas|william|brian|andrew|roger|steffan|david|mark|alex|daniel|fred|\btom\b|aaron|arthur|oliver|george|james|matthew|justin|joey/i;
+  const quality = (v) => (/natural|neural|online/i.test(v.name) ? 0 : /google/i.test(v.name) ? 1 : /en-us/i.test(v.lang) ? 2 : 3);
+  let picks = {};
+  function chooseVoices() {
     if (!synth) return;
-    const vs = synth.getVoices().filter((v) => /^en(-|_|$)/i.test(v.lang));
-    const prefs = [/aria|jenny|ana|natural/i, /google us english/i, /samantha|ava|allison|zira/i, /en-us/i];
-    for (const re of prefs) {
-      const v = vs.find((x) => re.test(x.name) || re.test(x.lang));
-      if (v) return (voice = v);
+    const vs = synth.getVoices().filter((v) => /^en(-|_|$)/i.test(v.lang)).sort((a, b) => quality(a) - quality(b));
+    const fem = vs.filter((v) => FEMALE.test(v.name) && !/\bmale\b/i.test(v.name.replace(/female/i, "")));
+    const mal = vs.filter((v) => !fem.includes(v) && MALE.test(v.name));
+    const rest = vs.filter((v) => !fem.includes(v) && !mal.includes(v));
+    const pools = { f: fem.length ? fem : rest.length ? rest : vs, m: mal.length ? mal : rest.length ? rest : vs };
+    const used = { f: 0, m: 0 };
+    picks = {};
+    for (const c of VOICES) {
+      const pool = pools[c.like];
+      picks[c.id] = pool.length ? pool[used[c.like]++ % pool.length] : null;
     }
-    voice = vs[0] || null;
   }
   if (synth) {
-    chooseVoice();
-    synth.addEventListener?.("voiceschanged", chooseVoice);
+    chooseVoices();
+    synth.addEventListener?.("voiceschanged", chooseVoices);
   }
+  const reader = (id) => VOICES.find((c) => c.id === (id || BP.store.settings.voiceName)) || VOICES[0];
 
-  /** Speak text; resolves when finished (or immediately if voice is off). */
-  function say(text, { rate, interrupt = true, onStart } = {}) {
+  /** Speak text; resolves when finished (or immediately if voice is off).
+      onWord(charIndex) follows along word by word where the device supports it. */
+  function say(text, { rate, interrupt = true, onStart, onWord, as, force } = {}) {
     return new Promise((resolve) => {
-      if (!synth || !BP.store.settings.voice || !text) return resolve();
+      if (!synth || (!BP.store.settings.voice && !force) || !text) return resolve();
       try {
         if (interrupt) synth.cancel();
+        const c = reader(as);
+        const voice = picks[c.id];
         const u = new SpeechSynthesisUtterance(String(text).replace(/_+/g, " blank "));
         if (voice) u.voice = voice;
         u.lang = voice?.lang || "en-US";
-        u.rate = rate || BP.store.settings.voiceRate;
-        u.pitch = 1.12;
+        u.rate = (rate || BP.store.settings.voiceRate) * c.rate;
+        u.pitch = c.pitch;
         let done = false;
         const fin = () => {
           if (!done) {
@@ -142,14 +164,17 @@
         u.onend = fin;
         u.onerror = fin;
         u.onstart = () => onStart && onStart();
+        if (onWord) u.onboundary = (e) => (e.name === "word" || e.name == null) && onWord(e.charIndex);
         // Safety net: some engines never fire onend.
-        setTimeout(fin, 1500 + String(text).length * 110);
+        setTimeout(fin, 1500 + (String(text).length * 110) / c.rate);
         synth.speak(u);
       } catch {
         resolve();
       }
     });
   }
+  BP.VOICES = VOICES;
+  BP.reader = reader;
   const hush = () => {
     try {
       synth && synth.cancel();

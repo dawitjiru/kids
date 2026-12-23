@@ -562,6 +562,17 @@
       const select = (key, label, sub, options) =>
         h("div.setting", h("div.txt", h("b", label), sub ? h("small", sub) : null), h("select.sel", { "aria-label": label, onchange: (e) => (store.setSetting(key, isNaN(+e.target.value) ? e.target.value : +e.target.value), key === "motion" && BP.applyMotion(), draw()) }, options.map(([v, t]) => h("option", { value: v, selected: String(S[key]) === String(v) }, t))));
 
+      /** Six reading voices, each with a button to hear it. */
+      const voicePicker = () => h("div.setting.voice-setting",
+        h("div.txt", h("b", "Reading voice"), h("small", BP.hasVoice ? "Who reads the games and stories aloud. Tap 🔊 to hear each one." : "Your browser doesn't support speech.")),
+        h("div.voice-grid", { role: "radiogroup", "aria-label": "Reading voice" }, BP.VOICES.map((v) => {
+          const on = (S.voiceName || "pixel") === v.id;
+          const hello = () => BP.say(`Hi, I'm ${v.name}! Let's read and learn together.`, { as: v.id, force: true });
+          return h("div.voice-card" + (on ? ".on" : ""),
+            h("button.voice-pick", { role: "radio", "aria-checked": String(on), onclick: () => (store.setSetting("voiceName", v.id), hello(), draw()) },
+              h("span.emoji", v.emoji), h("b", v.name), h("small", v.blurb)),
+            h("button.voice-hear", { "aria-label": `Hear ${v.name}`, title: `Hear ${v.name}`, onclick: hello }, "🔊"));
+        })));
       const header = h("div.page-head", h("span.emoji", { style: "font-size:56px" }, "👪"), h("div", h("h1", "Parent zone"), h("p", { style: "font-weight:800" }, BP.cloud?.user ? `Signed in as ${BP.cloud.user.email}. Progress is saved to your account. No ads, no tracking.` : "Everything is stored only on this device. No accounts, no ads, no tracking.")), h("span.spacer"), h("button.btn.ghost", { onclick: () => BP.go(store.current() ? "/" : "/profiles") }, BP.icon("back"), "Back to games"));
       const kids = h("div.tabs", ps.map((x) => h("button.tab" + (x.id === sel ? ".on" : ""), { onclick: () => ((sel = x.id), (skillGrade = null), draw()) }, BP.avatar(x, 26), " ", x.name)), h("button.tab", { onclick: () => BP.addChild() }, "➕ Add child"));
 
@@ -619,6 +630,7 @@
         toggle("voice", "Read aloud", BP.hasVoice ? "Pip reads every instruction out loud. Great for pre-readers." : "Your browser doesn't support speech."),
         toggle("music", "Background music", "Soft, gentle melody while playing."),
         select("voiceRate", "Voice speed", null, [[0.75, "Slow"], [0.92, "Normal"], [1.08, "Quick"]]),
+        voicePicker(),
         select("motion", "Animations", "Reduce motion for children who prefer calm screens.", [["auto", "Follow device setting"], ["full", "Full animations"], ["reduce", "Reduced motion"]]),
         select("timeLimit", "Daily play limit", "Pip suggests a break when time is up.", [[0, "No limit"], [15, "15 minutes"], [20, "20 minutes"], [30, "30 minutes"], [45, "45 minutes"], [60, "1 hour"]]),
       ), !store.canSave ? h("p", { style: "color:var(--bad-d);font-weight:800;margin-top:10px" }, "⚠️ This browser is blocking storage, so progress will be lost when the page closes.") : null));

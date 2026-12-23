@@ -163,16 +163,17 @@
     world: "words",
     title: "Story Time",
     icon: "📖",
-    how: "Read a story (or listen to it), then answer the questions.",
+    how: "Read a story or listen to it, then answer the questions about it.",
     levels: [
       { name: "Tiny tales", g: 0, std: "RL.K.1" },
       { name: "Short stories", g: 1, std: "RL.K.1" },
-      { name: "Stories", g: 2, std: "RL.1.1" },
+      { name: "Stories & facts", g: 2, std: "RL.1.1" },
       { name: "Chapter readers", g: 3, std: "RL.2.1" },
+      { name: "Big readers", g: 4, std: "RL.3.1" },
     ],
     play(api) {
       const L = api.level;
-      const pool = BP.STORIES.filter((s) => s.g === L - 1);
+      const pool = BP.STORIES.filter((s) => s.g === api.levelDef.g);
       const g = BP.store.game(api.profile, "story-time");
       g.read = g.read || [];
       const unread = pool.filter((s) => !g.read.includes(s.t));
@@ -180,9 +181,23 @@
       if (!g.read.includes(story.t)) g.read.push(story.t);
       let reading = false;
 
-      const sents = story.s.map((s) =>
-        h("span.sent", ...s.split(/(\s+)/).map((w) => (/\s+/.test(w) ? w : h("span.w", { onclick: () => BP.say(w.replace(/[^\w']/g, "")) }, w))), " "),
-      );
+      // Each word is a button: tap it to hear it. Reading aloud lights up
+      // each word as it is spoken (or the whole sentence on devices that
+      // don't report words).
+      const sentWords = [];
+      const sents = story.s.map((s, k) => {
+        const words = [];
+        let at = 0;
+        const parts = s.split(/(\s+)/).map((w) => {
+          if (/^\s+$/.test(w) || !w) return (at += w.length), w;
+          const el = h("span.w", { onclick: () => BP.say(w.replace(/[^\w'-]/g, "")) }, w);
+          words.push({ el, from: at, to: at + w.length });
+          at += w.length;
+          return el;
+        });
+        sentWords[k] = words;
+        return h("span.sent", ...parts, " ");
+      });
       const readBtn = h("button.btn.accent", "🔊 Read to me");
       async function readAloud() {
         if (reading) {
@@ -192,10 +207,20 @@
         }
         reading = true;
         readBtn.textContent = "⏹ Stop";
+        const clear = () => root.querySelectorAll(".w.now").forEach((x) => x.classList.remove("now"));
         for (let k = 0; k < story.s.length && reading; k++) {
           sents.forEach((x) => x.classList.remove("reading"));
           sents[k].classList.add("reading");
-          await BP.say(story.s[k], { rate: BP.store.settings.voiceRate * 0.95 });
+          await BP.say(story.s[k], {
+            rate: BP.store.settings.voiceRate * 0.95,
+            onWord: (ci) => {
+              const w = sentWords[k].find((x) => ci >= x.from && ci < x.to + 1);
+              if (!w) return;
+              clear();
+              w.el.classList.add("now");
+            },
+          });
+          clear();
         }
         sents.forEach((x) => x.classList.remove("reading"));
         reading = false;
@@ -204,38 +229,122 @@
       readBtn.onclick = readAloud;
       api.onCleanup(() => (reading = false));
 
-      const card = h(
+      const root = h(
         "div.card.story",
         h("div.pic.emoji", story.pic),
         h("h2", story.t),
         h("div.text", sents),
         h("div.row", { style: "justify-content:center;margin-top:22px;flex-wrap:wrap" }, readBtn, h("button.btn.good", { onclick: () => ((reading = false), BP.hush(), questions()) }, "I'm ready! ➜")),
       );
-      api.prompt("Read the story. Tap any word to hear it.");
-      api.stage.append(card);
+      api.prompt(L === 1 ? "Listen to the story. Then answer the questions." : "Read the story. Tap any word to hear it.");
+      api.stage.append(root);
       api.progress(0, 1);
+      if (L === 1) api.later(readAloud, 1600);
 
+      /* ---------- follow-up questions ---------- */
       function questions() {
         const qs = story.q;
-        BP.quiz(api, {
-          rounds: qs.length,
-          make(i) {
-            const q = qs[i];
-            const opts = shuffle(q.o.map((o, k) => ({ o, e: q.e?.[k] })));
-            return {
-              prompt: q.q,
-              visual: h(
-                "button.btn.small.ghost",
-                { onclick: () => BP.sheet([h("h2", story.t), h("div.story", { style: "text-align:left;padding:10px 0" }, h("div.text", story.s.join(" ")))]) },
-                "📖 Look back at the story",
-              ),
-              choices: opts.map(({ o, e }) => (e ? { node: BP.pic(e, o), value: o, aria: o } : { label: o, value: o })),
-              text: !q.e,
-              cols: q.e ? 3 : 1,
-              answer: q.a,
+        let i = 0, firstTry = 0;
+        const lookBack = () => h("button.btn.small.ghost.look-back", { onclick: () => BP.sheet([h("h2", story.t), h("div.story", { style: "text-align:left;padding:10px 0" }, h("div.text", story.s.join(" ")))]) }, "📖 Look back at the story");
+        function next() {
+          if (i >= qs.length) return api.finish({ firstTry, total: qs.length });
+          api.progress(i, qs.length);
+          const q = qs[i];
+          api.clear();
+          const fb = h("div.feedback", { "aria-hidden": "true" });
+          let missed = false;
+          const done = () => {
+            if (!missed) firstTry++;
+            api.later(() => (i++, next()), 1200);
+          };
+          const miss = (el, hint) => {
+            missed = true;
+            fb.className = "feedback bad";
+            fb.textContent = hint || BP.encourage();
+            api.wrong(el, fb.textContent);
+          };
+          const good = (el, text) => {
+            fb.className = "feedback good";
+            fb.textContent = text || BP.praise();
+            api.right(el, fb.textContent);
+          };
+
+          if (q.type === "find") {
+            // Tap the sentence in the story that answers the question.
+            api.prompt(q.q);
+            const list = h("div.find-list", story.s.map((t, k) => {
+              const b = h("button.find-sent", { onclick: () => {
+                if (b.disabled) return;
+                if (k === q.a) {
+                  b.classList.add("right");
+                  list.querySelectorAll("button").forEach((x) => (x.disabled = true));
+                  good(b, "You found it!");
+                  BP.say(t);
+                  done();
+                } else {
+                  b.classList.add("wrong");
+                  b.disabled = true;
+                  miss(b, "Not that one. Read the question again.");
+                }
+              } }, t);
+              return b;
+            }));
+            api.stage.append(list, fb);
+            return;
+          }
+
+          if (q.type === "order") {
+            // Tap the events in the order they happened.
+            api.prompt(q.q, q.q + " Tap what happened first.");
+            const placed = h("ol.order-done");
+            const left = shuffle(q.steps.map((t, k) => ({ t, k })));
+            let want = 0;
+            const pile = h("div.order-pile", left.map(({ t, k }) => {
+              const b = h("button.order-step", { onclick: () => {
+                if (k === want) {
+                  BP.sfx("pick");
+                  b.remove();
+                  placed.append(h("li", t));
+                  BP.say(t);
+                  want++;
+                  if (want === q.steps.length) {
+                    good(placed, "That's the right order!");
+                    done();
+                  }
+                } else {
+                  b.animate([{ transform: "translateX(-6px)" }, { transform: "translateX(6px)" }, { transform: "none" }], { duration: 260 });
+                  miss(b, want === 0 ? "What happened first?" : "What happened next?");
+                }
+              } }, t);
+              return b;
+            }));
+            api.stage.append(placed, pile, lookBack(), fb);
+            return;
+          }
+
+          // Choose the answer.
+          api.prompt(q.q);
+          const opts = shuffle(q.o.map((o, k) => ({ o, e: q.e?.[k] })));
+          const grid = h("div.choices" + (q.e ? ".c3" : ""), { style: `--cols:${q.e ? 3 : 1}` }, opts.map(({ o, e }, k) => {
+            const b = h("button.choice" + (q.e ? "" : ".text"), { "aria-label": o }, h("span.key", k + 1), e ? BP.pic(e, o) : h("span", o));
+            b.onclick = () => {
+              if (b.disabled) return;
+              if (o === q.a) {
+                b.classList.add("right");
+                grid.querySelectorAll(".choice").forEach((x) => (x.disabled = true));
+                good(b);
+                done();
+              } else {
+                b.classList.add("wrong");
+                b.disabled = true;
+                miss(b);
+              }
             };
-          },
-        });
+            return b;
+          }));
+          api.stage.append(lookBack(), grid, fb);
+        }
+        next();
       }
     },
   });

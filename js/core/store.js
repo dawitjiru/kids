@@ -22,6 +22,7 @@
     voice: true,
     music: false,
     voiceRate: 0.92,
+    voiceName: "pixel", // reading voice: pixel | leo | cypher | spark | rover | nova
     motion: "auto", // auto | reduce | full
     timeLimit: 0, // minutes per day, 0 = no limit
   };
