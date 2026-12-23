@@ -28,7 +28,7 @@
       })
     : null;
 
-  const cloud = { enabled, sb, user: null, isAdmin: false, hasPin: false, recovery: false, needsPassword: sessionStorage.getItem(ACTIVATE) === "1", linkError: linkIn?.error ? explain(linkIn.error) : null, online: navigator.onLine, syncError: null, syncedAt: 0 };
+  const cloud = { enabled, sb, user: null, isAdmin: false, hasPin: false, recovery: false, needsPassword: sessionStorage.getItem(ACTIVATE) === "1", linkError: linkIn?.error ? explain(linkIn.error) : null, online: navigator.onLine, syncError: null, syncedAt: 0, appSettings: { disabled_games: [], announcement: null } };
   const syncFailed = (e) => {
     cloud.syncError = explain(e) + (e?.code ? ` (code ${e.code})` : "");
     console.warn("sync", e?.message || e);
@@ -213,12 +213,29 @@
     return true;
   };
 
+  /* ---------- system settings the super admin controls ---------- */
+  async function loadAppSettings() {
+    // Before 003_admin_console.sql has been run the table is missing: keep the defaults.
+    const { data, error } = await sb.from("app_settings").select("disabled_games,announcement").eq("id", 1).maybeSingle();
+    if (!error && data) cloud.appSettings = { disabled_games: data.disabled_games || [], announcement: data.announcement || null };
+  }
+  /** Games the super admin switched off are hidden from families (the admin sees all). */
+  BP.gameOn = (id) => cloud.isAdmin || !cloud.appSettings.disabled_games.includes(id);
+
   /* ---------- account ---------- */
   async function afterSignIn(user) {
     cloud.user = user;
     const [adm, pin] = await Promise.all([sb.rpc("is_admin"), cachedPin() ? { data: true } : sb.rpc("has_pin")]);
     cloud.isAdmin = !!adm.data;
     cloud.hasPin = !!pin.data;
+    if (cloud.isAdmin) {
+      loadAppSettings().catch(() => {});
+      // The super admin runs the system and has no family on this device.
+      if (store.owner !== "admin:" + user.id) store.loadFamily("admin:" + user.id, [], null);
+      sb.from("parents").update({ last_seen: new Date().toISOString() }).eq("id", user.id).then(() => {});
+      return;
+    }
+    await loadAppSettings().catch(() => {});
     const orphans = await pull();
     if (orphans.length) BP.onOrphans?.(orphans);
     schedulePush(500);
@@ -233,15 +250,28 @@
       link that activates their account. A separate, session-less client sends
       it, so the admin stays signed in. */
   let inviter = null;
+  const mailer = () => (inviter ||= window.supabase.createClient(C.supabaseUrl, C.supabaseKey, {
+    auth: { flowType: "implicit", persistSession: false, autoRefreshToken: false, detectSessionInUrl: false, storageKey: "brightpath-kids-invite" },
+  }));
   cloud.invite = async (email, note) => {
     const em = email.trim().toLowerCase();
     const { error: aErr } = await sb.from("approved_parents").upsert({ email: em, note: note || null, added_by: cloud.user.id }, { onConflict: "email", ignoreDuplicates: true });
     if (aErr) throw new Error(explain(aErr));
-    inviter ||= window.supabase.createClient(C.supabaseUrl, C.supabaseKey, {
-      auth: { flowType: "implicit", persistSession: false, autoRefreshToken: false, detectSessionInUrl: false, storageKey: "brightpath-kids-invite" },
-    });
-    const { error } = await inviter.auth.signInWithOtp({ email: em, options: { shouldCreateUser: true, emailRedirectTo: base() } });
+    const { error } = await mailer().auth.signInWithOtp({ email: em, options: { shouldCreateUser: true, emailRedirectTo: base() } });
     if (error) throw new Error(`${em} is on the invited list, but the invitation email didn't go out. ${explain(error)} Then press Resend invite.`);
+  };
+  /** Super admin: email a parent a link to choose a new password. */
+  cloud.sendReset = async (email) => {
+    const { error } = await mailer().auth.resetPasswordForEmail(email.trim(), { redirectTo: base() });
+    if (error) throw new Error(`The reset email didn't go out. ${explain(error)}`);
+  };
+  /** Super admin: a throwaway player for previewing games. Never saved to the account. */
+  cloud.previewPlayer = () => {
+    if (!cloud.isAdmin) return;
+    if (store.owner !== "admin:" + cloud.user.id) store.loadFamily("admin:" + cloud.user.id, [], null);
+    const p = store.profiles()[0] || store.create({ name: "Preview", avatar: 6, grade: 4 });
+    store.select(p.id);
+    return p;
   };
   cloud.resetPassword = async (email) => {
     const { error } = await sb.auth.resetPasswordForEmail(email.trim(), { redirectTo: base() });
@@ -283,6 +313,8 @@
     if (!cloud.user) return PUBLIC.includes(path) ? null : "/login";
     if (path === "/login") return "/";
     if (!cloud.hasPin && path !== "/set-pin") return "/set-pin";
+    // The super admin's world: the console, their PIN, and game previews.
+    if (cloud.isAdmin && !(path === "/admin" || path.startsWith("/admin/") || path === "/set-pin" || path.startsWith("/play/"))) return "/admin";
     return null;
   };
 
@@ -323,7 +355,7 @@
       }
     });
     BP.on("saved", () => schedulePush());
-    addEventListener("online", () => ((cloud.online = true), cloud.user && pull().then(() => schedulePush(300)).catch(() => {})));
+    addEventListener("online", () => ((cloud.online = true), cloud.user && !cloud.isAdmin && pull().then(() => schedulePush(300)).catch(() => {})));
     addEventListener("offline", () => (cloud.online = false));
     document.addEventListener("visibilitychange", () => document.hidden && cloud.user && cloud.pushNow());
   })();

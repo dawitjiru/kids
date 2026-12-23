@@ -21,7 +21,9 @@
     games.push(def);
   };
   BP.game = (id) => games.find((g) => g.id === id);
-  BP.gamesIn = (world) => games.filter((g) => g.world === world);
+  /** Games families can play in a world (the super admin can switch games off). */
+  BP.gameOn ||= () => true;
+  BP.gamesIn = (world) => games.filter((g) => g.world === world && BP.gameOn(g.id));
 
   /** Recommended level for this child's grade: the first level of the
       highest grade band at or below theirs (levels run in grade order). */
@@ -61,6 +63,7 @@
     const def = BP.game(id);
     const p = store.current();
     if (!def || !p) return;
+    if (!BP.gameOn(def.id)) return BP.toast("This game is switched off for now.", "⏸️");
     let chosen = BP.currentLevel(def, p);
     const unl = BP.unlocked(def, p);
     const g = p.games[def.id];
@@ -108,7 +111,7 @@
   BP.route("/play/:id/:level", (app, id, levelStr) => {
     const def = BP.game(id);
     const p = store.current();
-    if (!def || !p) return BP.go("/", true);
+    if (!def || !p || !BP.gameOn(def.id)) return BP.go("/", true);
     if (BP.onBreak && BP.onBreak()) return;
     const level = BP.clamp(parseInt(levelStr, 10) || 1, 1, def.levels.length);
     const world = BP.world(def.world);

@@ -20,6 +20,17 @@
   const grownUpOK = () => Date.now() - parentUnlockedAt < 10 * 60e3;
   BP.grownUpUnlock = () => (parentUnlockedAt = Date.now());
   BP.grownUpOK = grownUpOK;
+  /* Leaving the grown-up screens locks them again, so a child who picks up
+     the device can't walk back in: every grown-up visit needs the PIN. */
+  const GROWN_UP = /^\/(parents|welcome|set-pin|admin)(\/|$)/;
+  BP.onRoute = (path) => {
+    if (!BP.cloud?.isAdmin && !GROWN_UP.test(path)) parentUnlockedAt = 0;
+  };
+  /** The super admin's message to every family, if there is one. */
+  BP.announcement = () => {
+    const text = BP.cloud?.appSettings?.announcement;
+    return text ? h("div.card.announce-card", { role: "note" }, h("span.emoji", "📣"), h("p", text)) : null;
+  };
   BP.addChild = () => {
     if ((!store.profiles().length && !BP.cloud?.user) || grownUpOK()) return BP.go("/welcome");
     BP.gate(() => {
@@ -137,8 +148,8 @@
           ps.length < 8 ? h("button.profile.add", { onclick: () => (BP.sfx("tap"), BP.addChild()), "aria-label": "New player (grown-ups only)" }, h("span.avatar", { style: "--size:96px" }, h("span.face", "➕")), h("b", "New player"), h("small", "🔐 Grown-ups")) : null,
         ),
         h("div.row", { style: "justify-content:center;flex-wrap:wrap" },
-          h("button.btn.ghost.small", { onclick: () => BP.go("/parents") }, BP.icon("gear"), "Grown-ups"),
-          BP.cloud?.isAdmin ? h("button.btn.ghost.small", { onclick: () => BP.go("/admin") }, "🛡️ Admin") : null),
+          h("button.btn.ghost.small", { onclick: () => BP.go("/parents") }, BP.icon("gear"), "Grown-ups")),
+        BP.announcement(),
       ),
     );
     app.querySelector(".logo .mascot").style.cssText = "width:96px;height:96px";
@@ -152,7 +163,7 @@
   }
   function questFor(p) {
     const r = seeded(p.id + BP.today());
-    const ok = BP.games.filter((g) => (g.levels[0].g ?? 0) <= p.grade);
+    const ok = BP.games.filter((g) => (g.levels[0].g ?? 0) <= p.grade && BP.gameOn(g.id));
     const worlds = BP.WORLDS.map((w) => w.id).sort(() => r() - 0.5);
     const picks = [];
     for (const w of worlds) {
@@ -552,14 +563,13 @@
       const header = h("div.page-head", h("span.emoji", { style: "font-size:56px" }, "👪"), h("div", h("h1", "Parent zone"), h("p", { style: "font-weight:800" }, BP.cloud?.user ? `Signed in as ${BP.cloud.user.email}. Progress is saved to your account. No ads, no tracking.` : "Everything is stored only on this device. No accounts, no ads, no tracking.")), h("span.spacer"), h("button.btn.ghost", { onclick: () => BP.go(store.current() ? "/" : "/profiles") }, BP.icon("back"), "Back to games"));
       const kids = h("div.tabs", ps.map((x) => h("button.tab" + (x.id === sel ? ".on" : ""), { onclick: () => ((sel = x.id), (skillGrade = null), draw()) }, BP.avatar(x, 26), " ", x.name)), h("button.tab", { onclick: () => BP.addChild() }, "➕ Add child"));
 
-      const parts = [header, kids];
+      const parts = [header, BP.announcement(), kids].filter(Boolean);
       if (BP.cloud?.user) parts.push(h("div.card.account",
-        h("div", h("h2", "Your account"), h("p.muted", { style: "font-weight:700" }, BP.cloud.user.email, BP.cloud.isAdmin ? " · Super admin" : ""),
+        h("div", h("h2", "Your account"), h("p.muted", { style: "font-weight:700" }, BP.cloud.user.email),
           BP.cloud.syncError
             ? h("p.form-msg", "⚠️ Not saved to your account yet: " + BP.cloud.syncError)
             : h("p.form-msg.good", BP.cloud.syncedAt ? "✅ Saved to your account" : navigator.onLine ? "Saving…" : "Offline: will save when you're back online")),
         h("div.row", { style: "flex-wrap:wrap" },
-          BP.cloud.isAdmin ? h("button.btn.small.accent", { onclick: () => BP.go("/admin") }, "🛡️ Manage parents") : null,
           h("button.btn.small", { onclick: () => ((BP.afterPin = () => BP.go("/parents")), BP.go("/set-pin")) }, "🔐 Change PIN"),
           h("button.btn.small.ghost", { onclick: () => BP.signOutFlow() }, "Sign out"),
         )));

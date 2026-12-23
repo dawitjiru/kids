@@ -8,7 +8,8 @@ rule below applies to the whole project.
 
 1. Create a new project at <https://supabase.com> (the free plan is enough).
 2. **SQL Editor → New query**: paste all of `001_parent_accounts.sql` and run it.
-   Then do the same with `002_grants.sql`. Both are safe to run again.
+   Then do the same with `002_grants.sql` and `003_admin_console.sql`, in that
+   order. All three are safe to run again.
 3. **Authentication → Sign In / Providers → Email**: keep **Confirm email** turned
    on. Keep **Allow new users to sign up** turned on too: invitations need it, and
    the database still refuses every email the super admin hasn't invited.
@@ -23,10 +24,27 @@ rule below applies to the whole project.
    invitation** to `dawit.jiru@gmail.com`. Open the email, choose a password,
    then a PIN.
 
+## The admin console
+
+The super admin runs the system and has no family of their own: signing in
+always opens the admin console, never the children's screens, and the database
+won't save players on that account.
+
+- **Overview**: families, children, games finished, play time, stars, a 14-day
+  activity chart, children by grade, games by world, most played games and the
+  most recently active children.
+- **Families**: invite, resend invitations, send a password reset, remove or
+  restore access, and view or delete a family's children.
+- **Learning**: every game and level with its grade and standard. Switch a game
+  off for every family (their progress is kept), or preview it. Previews are
+  never saved.
+- **System**: a message shown to every family, spreadsheet exports, the list of
+  super admins, and the admin's own PIN.
+
 ## Inviting parents
 
-Parents can't sign themselves up. The super admin signs in (it opens the Admin
-page), enters the parent's email under **Invite a parent** and presses **Send
+Parents can't sign themselves up. The super admin signs in, opens
+**Families** and enters the parent's email under **Invite a parent** and presses **Send
 invitation**. The parent gets an email with a one-time link. The link opens
 **Activate your account**, where they choose a password, then a PIN, then add
 their children. From then on they sign in with their email and password.
@@ -46,12 +64,14 @@ their children. From then on they sign in with their email and password.
 | --- | --- |
 | Anyone | See the sign-in page. Nobody can create an account without an invitation. |
 | Invited parent | Add, play and remove their own children; change their settings and PIN. |
-| Super admin | Invite or remove parents, see every family, delete a child. |
+| Super admin | Everything in the admin console. No family of their own. |
 
 - Signing in checks the role: the super admin lands on the Admin page, a parent
   on Who's playing?.
 - Removing an email locks that parent out straight away. Their children's
   progress is kept, and inviting the email again restores access.
+- Grown-up screens (parent zone, adding a player, changing the PIN) need the
+  parent PIN every time: leaving them locks them again.
 - PINs are stored as bcrypt hashes in a table no browser can read. Five wrong
   PINs lock the PIN for five minutes. "Forgot PIN?" asks for the account password.
 - Deleting a whole parent login (not just their access) is done in the Supabase

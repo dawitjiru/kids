@@ -3616,3 +3616,232 @@ button.link {
     margin-top: 6px;
   }
 }
+
+/* ---------- super admin console ---------- */
+.admin .card-sub {
+  font-weight: 700;
+  margin: -6px 0 12px;
+}
+.admin-tabs .tab {
+  font-size: 16px;
+}
+.kpi small.kpi-sub {
+  font-size: 12px;
+  font-weight: 700;
+  margin-top: 2px;
+}
+.admin-bars .bar i {
+  background: var(--primary);
+}
+.admin-bars .bar-val {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.admin-two {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 18px;
+  margin-bottom: 18px;
+}
+.admin-two .card {
+  margin-bottom: 0;
+}
+/* 14-day column chart: one series, so one colour and no legend */
+.col-chart {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(14, 1fr);
+  align-items: end;
+  gap: 4px;
+  height: 180px;
+  padding: 18px 0 0;
+  border-bottom: 2px solid var(--line);
+}
+.col-chart .col {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  height: 100%;
+  cursor: default;
+  outline-offset: 2px;
+}
+.col-chart .col i {
+  display: block;
+  width: 100%;
+  max-width: 28px;
+  margin: 0 auto;
+  border-radius: 4px 4px 0 0;
+  background: var(--primary);
+}
+.col-chart .col:hover i,
+.col-chart .col:focus i {
+  background: var(--primary-d);
+}
+.col-chart .col small {
+  position: absolute;
+  bottom: -22px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+.col-chart .col-max {
+  position: absolute;
+  top: 0;
+  left: 0;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+.chart-tip {
+  position: absolute;
+  top: -8px;
+  transform: translateX(-50%);
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: var(--ink, #1f2a4d);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 800;
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 2;
+}
+.table-view {
+  margin-top: 30px;
+}
+.table-view summary,
+.lm-levels summary {
+  cursor: pointer;
+  font-weight: 800;
+  color: var(--ink-soft);
+}
+.notice-card {
+  border: 3px dashed var(--line);
+}
+.cell-note {
+  display: block;
+  font-weight: 700;
+}
+/* learning materials */
+.lm-list {
+  display: grid;
+  gap: 10px;
+}
+.lm-game {
+  padding: 10px 12px;
+  border-radius: 16px;
+  background: var(--card-2);
+}
+.lm-game.off {
+  opacity: 0.6;
+}
+.lm-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.lm-row .gicon {
+  font-size: 32px;
+}
+.lm-txt {
+  flex: 1;
+  min-width: 0;
+}
+.lm-txt b,
+.lm-txt small {
+  display: block;
+}
+.lm-txt small {
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+.lm-levels {
+  margin-top: 6px;
+}
+.lm-levels table {
+  margin-top: 6px;
+}
+.switch[disabled] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+textarea.announce {
+  width: 100%;
+  resize: vertical;
+  font: inherit;
+  font-weight: 700;
+}
+.plain-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 6px;
+}
+/* the admin's message, on family screens */
+.announce-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 640px;
+  margin: 18px auto 0;
+  text-align: left;
+  font-weight: 800;
+}
+.parents .announce-card {
+  max-width: none;
+  margin: 0 0 18px;
+}
+.announce-card .emoji {
+  font-size: 32px;
+}
+@media (max-width: 640px) {
+  .lm-row {
+    flex-wrap: wrap;
+  }
+  .lm-txt {
+    flex-basis: calc(100% - 60px);
+  }
+  .col-chart {
+    height: 140px;
+  }
+  table.families thead {
+    display: none;
+  }
+  table.families,
+  table.families tbody {
+    display: block;
+  }
+  table.families tr {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 2px 10px;
+    padding: 10px 0;
+    border-bottom: 2px solid var(--line);
+  }
+  table.data.families td {
+    display: block;
+    padding: 0;
+    border: 0;
+  }
+  table.families td:nth-child(1) {
+    grid-column: 1 / -1;
+    overflow-wrap: anywhere;
+  }
+  table.families td:nth-child(3)::before {
+    content: "Children: ";
+    color: var(--ink-soft);
+  }
+  table.families td:nth-child(4) {
+    grid-column: 1 / -1;
+    font-size: 0.9em;
+    color: var(--ink-soft);
+  }
+  table.families td:nth-child(5) {
+    grid-column: 1 / -1;
+  }
+}
