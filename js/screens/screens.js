@@ -48,7 +48,10 @@
       if (step === 0) {
         const input = h("input.name-input", { placeholder: "Type a name", maxlength: 18, value: data.name, "aria-label": "Your name", autocomplete: "off" });
         input.oninput = () => (data.name = input.value);
-        input.onkeydown = (e) => e.key === "Enter" && nextBtn.click();
+        // Braces matter: an on* handler that returns false cancels the key press.
+        input.onkeydown = (e) => {
+          if (e.key === "Enter") nextBtn.click();
+        };
         body = h("div.step", h("h2", "👋 What's your name?"), input);
         setTimeout(() => input.focus(), 80);
       } else if (step === 1) {
