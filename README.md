@@ -1,0 +1,56 @@
+# BrightPath Kids
+
+Learning games for ages 3–9: phonics, reading, spelling, grammar, math, science, coding and art. There are 23 games in six worlds, plus rewards, themes and a parent zone.
+
+- **No build step and no dependencies.** Open `index.html` directly, or serve the folder (for example with GitHub Pages).
+- **Private by design.** There are no accounts, ads or trackers. Progress is saved in the browser's `localStorage` on the device.
+- **Works offline** once it has been opened over http(s), because a service worker caches it (`sw.js`).
+- `workbook.html` is the original Grade 2 weekly English workbook. It is linked from the parent zone.
+
+## Worlds and games
+
+| World | Games |
+| --- | --- |
+| 🔤 Letter Land | Letter Pop · Sound Safari (first, last and middle sounds) · Letter Partners |
+| 📚 Word Woods | Word Builder (including Listen & Spell with the Grade 2 list) · What Am I? · Story Time · Word Detective · Opposite Pairs · Word Sort |
+| 🔢 Number Mountain | Count & Tap (to base-ten blocks) · Math Racer (+, −, ×, ÷) · Croc Compare · Tick-Tock Time |
+| 🔬 Discovery Lab | Body Builder (face and body labelling) · Animal Homes · Healthy Plate · Sink or Float? · Alive or Not? |
+| 🤖 Robot Bay | Robo Path (15 coding puzzles: sequences, then loops) · Pattern Machine |
+| 🎨 Puzzle Park | Memory Match · Shapes & Colors · Paint Studio |
+
+Every game has graded levels. The child's class sets the starting level, and getting 2 or more stars opens the next one. Pip, the mascot, reads every instruction aloud using the browser's speech voices, so children who can't read yet can still play.
+
+## Project layout
+
+```
+index.html            app shell; scripts load in order (classic scripts, so file:// works)
+css/app.css           design system: 5 themes, components, game styles
+js/core/util.js       DOM and random helpers, icons
+js/core/store.js      profiles, progress, rewards, settings (localStorage)
+js/core/audio.js      Web Audio sound effects, speech, optional music
+js/core/ui.js         mascot, themed scenery, confetti, sheets, router
+js/core/engine.js     worlds, game registry, play screen, quiz helper, results
+js/data/content.js    word lists, riddles, stories, sentences, sorting sets, stickers
+js/games/*.js         one file per world; each calls BP.registerGame({...})
+js/screens/screens.js onboarding, home, worlds, stickers, shop, parent zone, break
+```
+
+## Adding a game
+
+```js
+BP.registerGame({
+  id: "my-game", world: "math", title: "My Game", icon: "🎯",
+  how: "One sentence Pip reads aloud.",
+  levels: [{ name: "Easy", g: 0 }, { name: "Harder", g: 2 }], // g = lowest class (0 = Pre-K … 4 = Grade 3+)
+  play(api) {
+    BP.quiz(api, {
+      rounds: 8,
+      make: () => ({ prompt: "2 + 2 = ?", choices: [3, 4, 5].map((n) => ({ label: n, value: n })), answer: 4 }),
+    });
+  },
+});
+```
+
+For games that aren't multiple choice, use `api.stage`, `api.prompt()`, `api.right()` / `api.wrong()`, `api.progress()` and `api.finish({ firstTry, total })`. `BP.sorter` and `BP.memory` are ready-made engines for drag-to-sort and card-matching games.
+
+When you change files, bump `CACHE` in `sw.js` so installed copies update.

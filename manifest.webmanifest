@@ -1,0 +1,12 @@
+{
+  "name": "BrightPath Kids",
+  "short_name": "BrightPath",
+  "description": "Playful learning games: phonics, reading, math, science, coding and art.",
+  "start_url": "./index.html#/",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#7cc8ff",
+  "theme_color": "#7cc8ff",
+  "icons": [{ "src": "assets/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}
