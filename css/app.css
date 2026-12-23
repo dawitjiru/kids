@@ -997,6 +997,21 @@ button:disabled {
   font-size: 13px;
   margin-top: 2px;
 }
+.level-chip .lc-txt {
+  display: block;
+}
+.level-chip .lc-grade {
+  display: block;
+  width: max-content;
+  margin: 2px auto 3px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.2px;
+  color: var(--wd, var(--ink-soft));
+  background: color-mix(in srgb, var(--w, var(--ink-soft)) 16%, transparent);
+}
 .level-chip.on {
   border-color: var(--w);
   background: color-mix(in srgb, var(--w) 14%, var(--card));
@@ -1744,6 +1759,30 @@ button:disabled {
   background: var(--w);
   transition: width 0.8s var(--ease-bounce);
 }
+code.std {
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--w, var(--ink-soft)) 14%, transparent);
+  white-space: nowrap;
+}
+.std-inline {
+  display: none;
+}
+@media (max-width: 640px) {
+  table.skills .std-col {
+    display: none;
+  }
+  table.skills .std-inline {
+    display: table;
+    margin-top: 4px;
+  }
+  table.skills td:last-child {
+    white-space: nowrap;
+  }
+}
 table.data {
   width: 100%;
   border-collapse: collapse;
@@ -2422,8 +2461,10 @@ input.sel {
   display: grid;
   grid-template-columns: repeat(var(--n), minmax(0, 1fr));
   grid-template-rows: repeat(var(--n), minmax(0, 1fr));
-  gap: 6px;
-  padding: 12px;
+  --pad: 12px;
+  --gap: 6px;
+  gap: var(--gap);
+  padding: var(--pad);
   border-radius: var(--radius-l);
   background: linear-gradient(160deg, #5fb3ff, #2f7fd6);
   box-shadow: 0 8px 0 #1c5ea8, var(--shadow-card);
@@ -2645,6 +2686,23 @@ input.sel {
   padding: 8px;
   border-radius: 18px;
   background: var(--card-2);
+}
+
+.count-box .grp .emoji {
+  font-size: 38px;
+}
+.pics {
+  font-size: 40px;
+  letter-spacing: 2px;
+}
+.blocks-card {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  max-width: 100%;
+}
+.blocks-card .muted {
+  font-weight: 800;
 }
 
 /* Croc compare */
@@ -2902,12 +2960,44 @@ input.sel {
   .game-tile h3 {
     font-size: 19px;
   }
-  .choices {
+  .choices:not(.c3):not(.short) {
     --cols: 2 !important;
-    gap: 12px;
+  }
+  .choices {
+    gap: 10px;
   }
   .choice {
-    min-height: 96px;
+    min-height: 78px;
+    border-radius: 20px;
+    padding: 8px;
+  }
+  .choice .emoji {
+    font-size: 46px;
+  }
+  .choice small {
+    font-size: 14px;
+  }
+  .choice .key {
+    display: none; /* keyboard shortcut hints mean nothing on a phone */
+  }
+  .pin {
+    width: 28px;
+    height: 28px;
+    font-size: 14px;
+    border-width: 3px;
+    box-shadow: 0 0 0 3px var(--w), 0 4px 10px rgb(0 0 0 / 0.2);
+  }
+  .choices.short .choice {
+    min-height: 68px;
+    font-size: 26px;
+    padding: 6px;
+  }
+  .choices.c3 .choice small {
+    font-size: 12px;
+  }
+  .choice.text {
+    min-height: 60px;
+    font-size: 18px;
   }
   .play-mascot {
     display: none;
@@ -2954,6 +3044,342 @@ input.sel {
   }
   .sky-box .balloon .ball::after {
     top: 90px;
+  }
+}
+
+/* ---------- phones: keep every answer on one screen ---------- */
+@media (max-width: 640px) {
+  .stage {
+    gap: 12px;
+    padding: 12px 0 8px;
+  }
+  .prompt {
+    padding: 8px 12px 8px 8px;
+    gap: 10px;
+    border-radius: 20px;
+  }
+  .prompt .say {
+    width: 42px;
+    height: 42px;
+  }
+  .prompt .say svg {
+    width: 20px;
+    height: 20px;
+  }
+  .prompt h2 {
+    font-size: 20px;
+  }
+  .visual {
+    min-height: 0;
+  }
+  .visual .hero {
+    font-size: 88px;
+  }
+  .clues {
+    gap: 6px;
+  }
+  .clue {
+    padding: 8px 12px;
+    font-size: 16px;
+    gap: 8px;
+    border-radius: 14px;
+  }
+  .clue .n {
+    width: 26px;
+    height: 26px;
+    font-size: 14px;
+  }
+  .compare {
+    flex-wrap: nowrap;
+    gap: 8px;
+  }
+  .compare .num-card {
+    min-width: 0;
+    min-height: 0;
+    width: 27vw;
+    max-width: 120px;
+    aspect-ratio: 1;
+    padding: 6px;
+    border-radius: 22px;
+    font-size: clamp(28px, 10vw, 44px);
+  }
+  .croc-slot {
+    width: 20vw;
+    height: 20vw;
+    max-width: 84px;
+    max-height: 84px;
+    border-width: 4px;
+    font-size: 40px;
+  }
+  .num-card .dots {
+    font-size: 22px;
+  }
+  .choice .num-card {
+    min-width: 0;
+    padding: 6px;
+  }
+  .race {
+    padding: 8px 10px;
+    gap: 6px;
+    border-radius: 18px;
+  }
+  .lane {
+    height: 38px;
+  }
+  .car {
+    font-size: 30px;
+  }
+  .math-q {
+    font-size: 46px;
+  }
+  .pics {
+    font-size: 26px;
+  }
+  .count-box {
+    padding: 12px;
+    gap: 8px;
+  }
+  .count-box .emoji {
+    font-size: 34px;
+  }
+  .count-box .grp {
+    gap: 2px;
+    padding: 6px;
+  }
+  .count-box .grp .emoji {
+    font-size: 24px;
+  }
+  .blocks-card {
+    padding: 12px;
+  }
+  .blocks-card svg {
+    max-height: 170px;
+  }
+  .clock {
+    width: min(220px, 56vw);
+  }
+  .body-wrap {
+    --board-vh: 42vh;
+    gap: 10px;
+  }
+  .body-wrap .muted {
+    margin-bottom: 6px !important;
+  }
+  .label-tray {
+    gap: 8px;
+  }
+  .label-chip {
+    padding: 8px 12px;
+    font-size: 18px;
+    border-radius: 14px;
+  }
+  .sort-item {
+    padding: 10px 20px;
+    border-radius: 22px;
+  }
+  .sort-item .emoji {
+    font-size: 64px;
+  }
+  .sort-item b {
+    font-size: 20px;
+  }
+  .bins {
+    gap: 10px;
+  }
+  .bin {
+    min-height: 110px;
+    padding: 10px 6px 8px;
+    border-radius: 22px;
+  }
+  .bin .emoji {
+    font-size: 36px;
+  }
+  .bin b {
+    font-size: 17px;
+  }
+  .pattern {
+    padding: 10px;
+  }
+  .pattern .pc {
+    width: 44px;
+    height: 44px;
+    font-size: 28px;
+    border-radius: 14px;
+  }
+  .slots {
+    gap: 6px;
+  }
+  .slots .sl {
+    width: 46px;
+    height: 54px;
+    font-size: 30px;
+    border-radius: 14px;
+  }
+  .tiles {
+    gap: 8px;
+  }
+  .tile {
+    width: 52px;
+    height: 52px;
+    font-size: 28px;
+    border-radius: 16px;
+  }
+  .results {
+    padding: 24px 14px 22px;
+  }
+  .big-stars span {
+    font-size: 64px;
+  }
+}
+/* Robot Bay on phones: board, code and the Run button on one screen */
+@media (max-width: 640px) {
+  .robo {
+    gap: 8px;
+  }
+  .grid-board {
+    width: min(100%, 35vh);
+    --pad: 8px;
+    --gap: 4px;
+  }
+  .code-panel > .row .lbl {
+    display: none;
+  }
+  .cell {
+    border-radius: 9px;
+  }
+  .code-panel {
+    padding: 10px;
+    gap: 8px;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+  }
+  .code-panel > * {
+    grid-column: 1 / -1;
+  }
+  .code-panel > .row {
+    grid-column: 1;
+    gap: 6px;
+  }
+  .code-panel > .btn.good {
+    grid-column: 2;
+  }
+  .code-panel h3 {
+    font-size: 16px;
+  }
+  .program {
+    min-height: 46px;
+    padding: 6px;
+    gap: 5px;
+  }
+  .program .cmd {
+    height: 40px;
+    min-width: 40px;
+    font-size: 20px;
+    border-radius: 12px;
+  }
+  .program .cmd svg {
+    width: 22px;
+    height: 22px;
+  }
+  .palette .cmd {
+    height: 50px;
+  }
+  .palette .cmd.loop {
+    height: 44px;
+    font-size: 18px;
+  }
+  .robo-goal {
+    font-size: 13px;
+  }
+}
+@media (max-width: 640px) and (max-height: 600px) {
+  .grid-board {
+    width: min(100%, 31vh);
+  }
+  .palette .cmd {
+    height: 44px;
+  }
+  .palette .cmd.loop {
+    font-size: 16px;
+    height: 40px;
+  }
+  .robo {
+    gap: 8px;
+  }
+  .code-panel h3 {
+    font-size: 15px;
+  }
+  .program {
+    min-height: 46px;
+  }
+}
+/* iPhone SE-sized screens */
+@media (max-width: 640px) and (max-height: 600px) {
+  .play {
+    padding-top: 6px;
+  }
+  .play-top .icon-btn {
+    width: 42px;
+    height: 42px;
+  }
+  .stage {
+    gap: 8px;
+    padding-top: 8px;
+  }
+  .prompt h2 {
+    font-size: 17px;
+  }
+  .visual .hero {
+    font-size: 60px;
+  }
+  .choice {
+    min-height: 62px;
+  }
+  .choice .emoji {
+    font-size: 36px;
+  }
+  .choices.short .choice {
+    min-height: 56px;
+    font-size: 22px;
+  }
+  .clock {
+    width: min(160px, 48vw);
+  }
+  .math-q {
+    font-size: 38px;
+  }
+  .lane {
+    height: 30px;
+  }
+  .car {
+    font-size: 24px;
+  }
+  .body-wrap {
+    --board-vh: 34vh;
+  }
+  .sort-item .emoji {
+    font-size: 46px;
+  }
+  .sort-item {
+    padding: 6px 16px;
+  }
+  .bin {
+    min-height: 84px;
+  }
+  .bin .emoji {
+    font-size: 28px;
+  }
+  .compare .num-card {
+    width: 24vw;
+  }
+  .croc-slot {
+    width: 17vw;
+    height: 17vw;
+    font-size: 32px;
+  }
+  .clue {
+    padding: 6px 10px;
+    font-size: 15px;
   }
 }
 

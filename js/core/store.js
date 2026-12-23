@@ -6,10 +6,10 @@
 
   const GRADES = [
     { id: 0, short: "Pre-K", name: "Pre-K", age: "Age 3–4", emoji: "🧸" },
-    { id: 1, short: "K", name: "Kindergarten", age: "Age 5", emoji: "🎒" },
-    { id: 2, short: "1st", name: "Grade 1", age: "Age 6", emoji: "✏️" },
-    { id: 3, short: "2nd", name: "Grade 2", age: "Age 7", emoji: "📘" },
-    { id: 4, short: "3rd+", name: "Grade 3+", age: "Age 8+", emoji: "🚀" },
+    { id: 1, short: "K", name: "Kindergarten", age: "Age 5–6", emoji: "🎒" },
+    { id: 2, short: "Grade 1", name: "Grade 1", age: "Age 6–7", emoji: "✏️" },
+    { id: 3, short: "Grade 2", name: "Grade 2", age: "Age 7–8", emoji: "📘" },
+    { id: 4, short: "Grade 3", name: "Grade 3", age: "Age 8–9", emoji: "🚀" },
   ];
   const AVATARS = [
     { f: "🦊", c: "#ffd7b5" }, { f: "🐼", c: "#e3ecf5" }, { f: "🐯", c: "#ffe2a8" }, { f: "🐸", c: "#cdf3c0" },
@@ -36,6 +36,18 @@
     }
   } catch {
     canSave = false;
+  }
+
+  /* Data version 2: Word Builder's "Listen & spell" moved from level 5 to
+     level 4 (levels now run in grade order), so swap saved results. */
+  if ((db.v || 1) < 2) {
+    for (const p of db.profiles) {
+      const g = p.games?.["word-builder"];
+      if (g) [g.best[4], g.best[5]] = [g.best[5], g.best[4]];
+      if (g) for (const k of [4, 5]) if (g.best[k] == null) delete g.best[k];
+      for (const r of p.history || []) if (r.g === "word-builder" && (r.l === 4 || r.l === 5)) r.l = 9 - r.l;
+    }
+    db.v = 2;
   }
 
   let saveTimer = 0;

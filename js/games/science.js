@@ -82,7 +82,7 @@
       const [W, H] = pic.vb;
       const order = shuffle(L.parts);
       const inner = h("div", { style: "position:relative;width:100%;height:100%" }, frag(`<svg viewBox="0 0 ${W} ${H}" aria-hidden="true">${pic.svg}</svg>`));
-      const board = h("div.body-board", { style: `aspect-ratio:${W}/${H};padding:0;overflow:visible;max-height:none;width:min(100%, ${((W / H) * 64).toFixed(1)}vh);max-width:${W > H ? 600 : 440}px` }, inner);
+      const board = h("div.body-board", { style: `aspect-ratio:${W}/${H};padding:0;overflow:visible;max-height:none;width:min(100%, calc(${(W / H).toFixed(3)} * var(--board-vh, 64vh)));max-width:${W > H ? 600 : 440}px` }, inner);
       const pins = {};
       let firstTry = 0, doneCount = 0, selected = null;
       const fb = h("div.feedback");
@@ -214,7 +214,7 @@
         };
       });
       api.prompt("Put each word on the right part of the body.", "Drag each word to the right part of the body.");
-      api.stage.append(h("div.body-wrap", board, h("div", h("p.muted", { style: "font-weight:800;text-align:center;margin-bottom:10px" }, "Drag a word to its dot"), tray)), fb);
+      api.stage.append(h("div.body-wrap", board, h("div", h("p.muted", { style: "font-weight:800;text-align:center;margin-bottom:10px" }, "Tap or drag a word to its dot"), tray)), fb);
       api.progress(0, L.parts.length);
     },
   });
@@ -339,8 +339,8 @@
     icon: "🐘",
     how: "Help each animal find its home: the farm, the ocean, the jungle or the snowy poles.",
     levels: [
-      { name: "Farm or ocean", g: 0 },
-      { name: "Four homes", g: 1 },
+      { name: "Farm or ocean", g: 0, std: "K-ESS3-1" },
+      { name: "Four homes", g: 1, std: "K-ESS3-1" },
     ],
     play(api) {
       BP.sorter(api, {
@@ -378,7 +378,7 @@
     title: "Sink or Float?",
     icon: "🛟",
     how: "Will it float on top of the water, or sink to the bottom?",
-    levels: [{ name: "Splash!", g: 0 }],
+    levels: [{ name: "Splash!", g: 0, std: "2-PS1-1" }],
     play(api) {
       BP.sorter(api, {
         set: "float",
@@ -395,7 +395,7 @@
     title: "Alive or Not?",
     icon: "🌱",
     how: "Living things grow, eat and breathe. Is it living or not living?",
-    levels: [{ name: "Living things", g: 1 }],
+    levels: [{ name: "Living things", g: 1, std: "K-LS1-1" }],
     play(api) {
       BP.sorter(api, {
         set: "living",

@@ -15,10 +15,10 @@
     icon: "🎈",
     how: "Listen, then pop the balloon with the right letter!",
     levels: [
-      { name: "Big letters", g: 0 },
-      { name: "Small letters", g: 1 },
-      { name: "Letter partners", g: 1 },
-      { name: "Letter sounds", g: 2 },
+      { name: "Big letters", g: 0, std: "RF.K.1d" },
+      { name: "Small letters", g: 1, std: "RF.K.1d" },
+      { name: "Letter partners", g: 1, std: "RF.K.1d" },
+      { name: "Letter sounds", g: 1, std: "RF.K.3a" },
     ],
     play(api) {
       const L = api.level;
@@ -109,10 +109,10 @@
     icon: "🦁",
     how: "Look at the picture, say the word, and find its sound.",
     levels: [
-      { name: "First sounds", g: 0 },
-      { name: "More first sounds", g: 1 },
-      { name: "Last sounds", g: 2 },
-      { name: "Middle sounds", g: 2 },
+      { name: "First sounds", g: 0, std: "RF.K.2d" },
+      { name: "More first sounds", g: 1, std: "RF.K.2d" },
+      { name: "Last sounds", g: 1, std: "RF.K.2d" },
+      { name: "Middle sounds", g: 2, std: "RF.1.2c" },
     ],
     play(api) {
       const L = api.level;
@@ -192,9 +192,9 @@
     icon: "🃏",
     how: "Flip the cards and match each big letter with its small partner.",
     levels: [
-      { name: "3 pairs", g: 0 },
-      { name: "6 pairs", g: 1 },
-      { name: "8 pairs", g: 2 },
+      { name: "3 pairs", g: 0, std: "RF.K.1d" },
+      { name: "6 pairs", g: 1, std: "RF.K.1d" },
+      { name: "8 pairs", g: 1, std: "RF.K.1d" },
     ],
     play(api) {
       const n = [3, 6, 8][api.level - 1];

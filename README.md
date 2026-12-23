@@ -41,7 +41,10 @@ js/screens/screens.js onboarding, home, worlds, stickers, shop, parent zone, bre
 BP.registerGame({
   id: "my-game", world: "math", title: "My Game", icon: "🎯",
   how: "One sentence Pip reads aloud.",
-  levels: [{ name: "Easy", g: 0 }, { name: "Harder", g: 2 }], // g = lowest class (0 = Pre-K … 4 = Grade 3+)
+  // g = grade the level teaches (0 Pre-K, 1 K, 2 Grade 1, 3 Grade 2, 4 Grade 3),
+  // std = its standard code. Keep levels in grade order: a child starts at the
+  // first level of their grade, and the parent zone lists skills by grade.
+  levels: [{ name: "Add to 10", g: 1, std: "K.OA.2" }, { name: "Within 20", g: 2, std: "1.OA.6" }],
   play(api) {
     BP.quiz(api, {
       rounds: 8,
@@ -54,3 +57,7 @@ BP.registerGame({
 For games that aren't multiple choice, use `api.stage`, `api.prompt()`, `api.right()` / `api.wrong()`, `api.progress()` and `api.finish({ firstTry, total })`. `BP.sorter` and `BP.memory` are ready-made engines for drag-to-sort and card-matching games.
 
 When you change files, bump `CACHE` in `sw.js` so installed copies update.
+
+## Grown-ups
+
+The first player is made during setup. After that, adding a child (from "Who's playing?" or the parent zone) asks for the grown-up gate, and passing the gate keeps grown-up actions open for 10 minutes.

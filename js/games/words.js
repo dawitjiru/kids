@@ -12,18 +12,17 @@
     icon: "🧱",
     how: "Tap the letters in order to spell the word.",
     levels: [
-      { name: "3-letter words", g: 0 },
-      { name: "4-letter words", g: 2 },
-      { name: "5-letter words", g: 3 },
-      { name: "Long words", g: 4 },
-      { name: "Listen & spell", g: 3 },
+      { name: "3-letter words", g: 1, std: "L.K.2d" },
+      { name: "4-letter words", g: 2, std: "L.1.2d" },
+      { name: "5-letter words", g: 3, std: "L.2.2d" },
+      { name: "Listen & spell", g: 3, std: "L.2.2d" },
+      { name: "Long words", g: 4, std: "L.3.2f" },
     ],
-    start: (g) => [1, 1, 2, 2, 3][g],
     play(api) {
       const L = api.level;
       const rounds = 6;
-      const listen = L === 5;
-      const words = sample(listen ? BP.DICTATION : BP.SPELL[L - 1], rounds);
+      const listen = L === 4;
+      const words = sample(listen ? BP.DICTATION : BP.SPELL[L === 5 ? 3 : L - 1], rounds);
       let i = 0, firstTry = 0;
 
       function round() {
@@ -98,9 +97,9 @@
     icon: "🕵️",
     how: "Read the clues and guess what it is. Fewer clues is extra clever!",
     levels: [
-      { name: "All the clues", g: 0 },
-      { name: "One clue at a time", g: 2 },
-      { name: "Detective", g: 3 },
+      { name: "All the clues", g: 0, std: "SL.K.2" },
+      { name: "One clue at a time", g: 2, std: "L.1.5b" },
+      { name: "Detective", g: 3, std: "RF.2.4" },
     ],
     play(api) {
       const L = api.level;
@@ -166,10 +165,10 @@
     icon: "📖",
     how: "Read a story (or listen to it), then answer the questions.",
     levels: [
-      { name: "Tiny tales", g: 0 },
-      { name: "Short stories", g: 1 },
-      { name: "Stories", g: 2 },
-      { name: "Chapter readers", g: 3 },
+      { name: "Tiny tales", g: 0, std: "RL.K.1" },
+      { name: "Short stories", g: 1, std: "RL.K.1" },
+      { name: "Stories", g: 2, std: "RL.1.1" },
+      { name: "Chapter readers", g: 3, std: "RL.2.1" },
     ],
     play(api) {
       const L = api.level;
@@ -259,12 +258,11 @@
     icon: "🔍",
     how: "Find the noun, verb or adjective hiding in each sentence.",
     levels: [
-      { name: "Nouns", g: 1 },
-      { name: "Verbs", g: 1 },
-      { name: "Adjectives", g: 2 },
-      { name: "Mix it up", g: 3 },
+      { name: "Nouns", g: 1, std: "L.K.1b" },
+      { name: "Verbs", g: 1, std: "L.K.1b" },
+      { name: "Adjectives", g: 2, std: "L.1.1f" },
+      { name: "Mix it up", g: 3, std: "L.2.1" },
     ],
-    start: (g) => (g >= 4 ? 4 : 1),
     play(api) {
       const L = api.level;
       const rounds = 8;
@@ -328,9 +326,9 @@
     icon: "↔️",
     how: "Flip two cards to find words that are opposites, like hot and cold.",
     levels: [
-      { name: "Picture pairs", g: 0 },
-      { name: "6 pairs", g: 2 },
-      { name: "Word wizard", g: 3 },
+      { name: "Picture pairs", g: 1, std: "L.K.5b" },
+      { name: "6 pairs", g: 2, std: "L.1.5" },
+      { name: "Word wizard", g: 3, std: "L.2.5" },
     ],
     play(api) {
       const L = api.level;
@@ -352,8 +350,8 @@
     icon: "🗂️",
     how: "Is it a noun, a verb, or an adjective? Put each word in the right box.",
     levels: [
-      { name: "Noun or verb", g: 2 },
-      { name: "Noun, verb, adjective", g: 3 },
+      { name: "Noun or verb", g: 2, std: "L.1.1" },
+      { name: "Noun, verb, adjective", g: 4, std: "L.3.1a" },
     ],
     play(api) {
       BP.sorter(api, {

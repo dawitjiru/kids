@@ -122,9 +122,9 @@
     how: "Listen carefully and tap the right shape or color.",
     levels: [
       { name: "Colors", g: 0 },
-      { name: "Shapes", g: 0 },
-      { name: "Color + shape", g: 1 },
-      { name: "Count the sides", g: 2 },
+      { name: "Shapes", g: 0, std: "K.G.2" },
+      { name: "Color + shape", g: 1, std: "K.G.2" },
+      { name: "Count the sides", g: 3, std: "2.G.1" },
     ],
     play(api) {
       const L = api.level;

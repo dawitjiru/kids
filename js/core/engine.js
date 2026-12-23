@@ -23,15 +23,16 @@
   BP.game = (id) => games.find((g) => g.id === id);
   BP.gamesIn = (world) => games.filter((g) => g.world === world);
 
-  /** Recommended level for this child's grade. */
+  /** Recommended level for this child's grade: the first level of the
+      highest grade band at or below theirs (levels run in grade order). */
   BP.startLevel = (def, p) => {
     if (def.start) return BP.clamp(def.start(p.grade), 1, def.levels.length);
-    let lv = 1;
-    def.levels.forEach((L, i) => {
-      if ((L.g ?? 0) <= p.grade) lv = i + 1;
-    });
-    return lv;
+    const top = Math.max(-1, ...def.levels.map((L) => L.g ?? 0).filter((g) => g <= p.grade));
+    const i = def.levels.findIndex((L) => (L.g ?? 0) === top);
+    return i < 0 ? 1 : i + 1;
   };
+  /** "Grade 1" style label for a level, from its grade band. */
+  BP.levelGrade = (L) => BP.store.GRADES[BP.clamp(L.g ?? 0, 0, 4)].short;
   /** Highest level the child may pick. */
   const gradeMax = (def, p) => {
     let lv = 1;
@@ -74,7 +75,7 @@
             {
               disabled: locked,
               "aria-pressed": String(n === chosen),
-              "aria-label": `Level ${n}: ${L.name}${locked ? " (locked)" : ""}`,
+              "aria-label": `Level ${n}, ${BP.levelGrade(L)}: ${L.name}${locked ? " (locked)" : ""}`,
               onclick: () => {
                 BP.sfx("tap");
                 chosen = n;
@@ -82,7 +83,7 @@
               },
             },
             h("b", locked ? "🔒" : n),
-            L.name,
+            h("span.lc-txt", h("small.lc-grade", BP.levelGrade(L)), L.name),
             !locked ? BP.stars(g?.best?.[n] || 0) : null,
           );
         }),
@@ -327,7 +328,10 @@
         const v = typeof q.visual === "string" ? frag(`<div class="visual">${q.visual}</div>`) : h("div.visual", q.visual);
         api.stage.append(v);
       }
-      const grid = h("div.choices", { style: `--cols:${q.cols || Math.min(4, q.choices.length)}` });
+      const cols = q.cols || Math.min(4, q.choices.length);
+      // Phones squeeze to 2 columns, except 3-wide rows and short labels like "48".
+      const short = !q.text && q.choices.every((c) => c.label != null && !c.node && !c.html && String(c.label).length <= 5);
+      const grid = h("div.choices" + (cols === 3 ? ".c3" : "") + (short ? ".short" : ""), { style: `--cols:${cols}` });
       q.choices.forEach((c, k) => {
         const content = c.node || (c.html ? frag(`<span>${c.html}</span>`) : h("span", c.label));
         const b = h("button.choice" + (q.text ? ".text" : "") + (c.cls ? "." + c.cls : ""), { "aria-label": c.aria || c.label || undefined }, h("span.key", k + 1), content);

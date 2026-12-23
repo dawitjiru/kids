@@ -80,8 +80,9 @@
     title: "Robo Path",
     icon: "🤖",
     how: "Give the robot arrow steps to reach the flag. Collect every star on the way!",
-    levels: PUZZLES.map((p, i) => ({ name: p.name, g: i === 0 ? 0 : 99 })),
-    start: (g) => [1, 1, 3, 5, 9][g],
+    // Pre-K and K: short paths; Grade 1: turns; Grade 2: stars and obstacles;
+    // Grade 3: loops (CSTA K-2 1A-AP-10, grades 3-5 1B-AP-10).
+    levels: PUZZLES.map((p, i) => ({ name: p.name, g: [0, 1, 2, 2, 3, 3, 3, 3][i] ?? 4, std: i < 8 ? "CSTA 1A-AP-10" : "CSTA 1B-AP-10" })),
     unlockAt: 1,
     play(api) {
       const puzzle = PUZZLES[api.level - 1];
@@ -106,11 +107,12 @@
       const bot = h("div.bot.emoji", "🤖");
       board.append(bot);
       const place = (y, x) => {
-        const gap = 6, pad = 12;
-        bot.style.width = `calc((100% - ${pad * 2}px - ${gap * (P.n - 1)}px) / ${P.n})`;
+        // --pad and --gap come from the board's CSS, so phones can shrink them.
+        const cell = `((100% - 2 * var(--pad) - ${P.n - 1} * var(--gap)) / ${P.n})`;
+        bot.style.width = `calc${cell}`;
         bot.style.height = bot.style.width;
-        bot.style.left = `calc(${pad}px + (100% - ${pad * 2}px - ${gap * (P.n - 1)}px) / ${P.n} * ${x} + ${gap * x}px)`;
-        bot.style.top = `calc(${pad}px + (100% - ${pad * 2}px - ${gap * (P.n - 1)}px) / ${P.n} * ${y} + ${gap * y}px)`;
+        bot.style.left = `calc(var(--pad) + ${cell} * ${x} + var(--gap) * ${x})`;
+        bot.style.top = `calc(var(--pad) + ${cell} * ${y} + var(--gap) * ${y})`;
       };
       place(...P.start);
 
@@ -165,8 +167,8 @@
       const runBtn = h("button.btn.good", { style: "width:100%", onclick: run }, BP.icon("play"), "Run!");
       const tools = h(
         "div.row",
-        h("button.btn.small.ghost", { onclick: () => !running && (program.pop(), drawProgram()), "aria-label": "Undo" }, BP.icon("undo"), "Undo"),
-        h("button.btn.small.ghost", { onclick: () => !running && ((program = []), drawProgram(), reset()), "aria-label": "Clear" }, BP.icon("trash"), "Clear"),
+        h("button.btn.small.ghost", { onclick: () => !running && (program.pop(), drawProgram()), "aria-label": "Undo" }, BP.icon("undo"), h("span.lbl", "Undo")),
+        h("button.btn.small.ghost", { onclick: () => !running && ((program = []), drawProgram(), reset()), "aria-label": "Clear" }, BP.icon("trash"), h("span.lbl", "Clear")),
       );
       const goal = h(
         "p.robo-goal",
@@ -293,8 +295,8 @@
       { name: "AB patterns", g: 0 },
       { name: "Trickier patterns", g: 1 },
       { name: "ABC patterns", g: 2 },
-      { name: "Number patterns", g: 3 },
-      { name: "Super sequences", g: 4 },
+      { name: "Number patterns", g: 3, std: "2.NBT.2" },
+      { name: "Super sequences", g: 4, std: "3.OA.9" },
     ],
     play(api) {
       const L = api.level;

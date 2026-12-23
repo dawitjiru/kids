@@ -13,6 +13,19 @@
     return p;
   };
 
+  /* ---------- grown-up access ----------
+     Passing the gate opens grown-up actions for 10 minutes. The very first
+     player is made freely during setup; every later child needs a grown-up. */
+  let parentUnlockedAt = 0;
+  const grownUpOK = () => Date.now() - parentUnlockedAt < 10 * 60e3;
+  BP.addChild = () => {
+    if (!store.profiles().length || grownUpOK()) return BP.go("/welcome");
+    BP.gate(() => {
+      parentUnlockedAt = Date.now();
+      BP.go("/welcome");
+    }, "Grown-ups add players");
+  };
+
   /* ---------- HUD ---------- */
   function hud(p, { home = false } = {}) {
     const streak = p.streak.count && (p.streak.last === BP.today() || isYesterday(p.streak.last)) ? p.streak.count : 0;
@@ -38,6 +51,13 @@
   /* ---------- welcome / onboarding ---------- */
   BP.route("/welcome", (app) => {
     BP.applyTheme("sunny");
+    if (store.profiles().length && !grownUpOK()) {
+      // Someone reached the sign-up page directly: only a grown-up may add a child.
+      const open = () => BP.gate(() => ((parentUnlockedAt = Date.now()), BP.render()), "Grown-ups add players");
+      app.append(h("div.screen", h("div.card.gate", h("div", { style: "font-size:64px" }, "🔐"), h("h1", "Ask a grown-up"), h("p.muted", { style: "font-weight:700;margin:8px 0 18px" }, "Only a grown-up can add a new player."), h("button.btn.big", { onclick: open }, "Grown-up: open"), h("p", { style: "margin-top:16px" }, h("button.btn.small.ghost", { onclick: () => BP.go("/profiles") }, "Back")))));
+      open();
+      return;
+    }
     const data = { name: "", avatar: 0, grade: 1 };
     let step = 0;
     const wrap = h("div.screen.welcome");
@@ -110,7 +130,7 @@
             BP.go("/");
             BP.say(`Hi ${p.name}!`);
           } }, BP.avatar(p, 96), h("b", p.name), h("small", `⭐ ${store.totalStars(p)} · ${store.GRADES[p.grade].name}`))),
-          ps.length < 8 ? h("button.profile.add", { onclick: () => BP.go("/welcome") }, h("span.avatar", { style: "--size:96px" }, h("span.face", "➕")), h("b", "New player")) : null,
+          ps.length < 8 ? h("button.profile.add", { onclick: () => (BP.sfx("tap"), BP.addChild()), "aria-label": "New player (grown-ups only)" }, h("span.avatar", { style: "--size:96px" }, h("span.face", "➕")), h("b", "New player"), h("small", "🔐 Grown-ups")) : null,
         ),
         h("button.btn.ghost.small", { onclick: () => BP.go("/parents") }, BP.icon("gear"), "Grown-ups"),
       ),
@@ -393,10 +413,9 @@
   };
 
   /* ---------- parents ---------- */
-  let parentUnlockedAt = 0;
   BP.route("/parents", (app) => {
     BP.applyTheme(store.current()?.theme || "sunny");
-    if (Date.now() - parentUnlockedAt > 10 * 60e3) {
+    if (!grownUpOK()) {
       app.append(h("div.screen", h("div.card.gate", h("div", { style: "font-size:64px" }, "👪"), h("h1", "Parent zone"), h("p.muted", { style: "font-weight:700;margin:8px 0 18px" }, "Progress reports and settings."), h("button.btn.big", { onclick: open }, "Open"), h("p", { style: "margin-top:16px" }, h("button.btn.small.ghost", { onclick: () => BP.go("/") }, "Back to games")))));
       function open() {
         BP.gate(() => {
@@ -410,6 +429,32 @@
     parentsDashboard(app);
   });
 
+  /** Every level taught at one grade, with its standard and the child's best stars. */
+  function skillsByGrade(p, G, pickGrade) {
+    const items = [];
+    for (const w of BP.WORLDS) for (const g of BP.gamesIn(w.id)) g.levels.forEach((L, i) => (L.g ?? 0) === G && items.push({ w, g, L, n: i + 1 }));
+    const best = (it) => p.games[it.g.id]?.best?.[it.n] || 0;
+    const tried = items.filter((it) => best(it) > 0).length;
+    const top = items.filter((it) => best(it) === 3).length;
+    const tabs = h("div.tabs", { role: "tablist", "aria-label": "Grade" }, store.GRADES.map((gr) =>
+      h("button.tab" + (gr.id === G ? ".on" : ""), { role: "tab", "aria-selected": String(gr.id === G), onclick: () => pickGrade(gr.id) }, gr.name, gr.id === p.grade ? ` · ${p.name}` : "")));
+    const rows = items.map((it) => {
+      const s = best(it);
+      return h("tr", { style: `--w:var(--w-${it.w.id})` },
+        h("td", it.g.icon, " ", it.g.title),
+        h("td", `Level ${it.n}: ${it.L.name}`, it.L.std ? h("code.std.std-inline", it.L.std) : null),
+        h("td.std-col", it.L.std ? h("code.std", it.L.std) : h("span.muted", "–")),
+        h("td", s ? "⭐".repeat(s) : h("span.muted", "Not yet")));
+    });
+    return h("div.card",
+      h("h2", "Skills by grade"),
+      h("p.muted", { style: "font-weight:700;margin:-6px 0 12px" }, "Each level is matched to a grade. Codes are U.S. standards: Common Core for reading and math, NGSS for science, CSTA for coding."),
+      tabs,
+      h("p", { style: "font-weight:800;margin:12px 0" }, items.length ? `${store.GRADES[G].name}: ${tried} of ${items.length} skills practised · ${top} with 3 stars` : "No levels at this grade."),
+      items.length ? h("div", { style: "overflow:auto" }, h("table.data.skills", h("thead", h("tr", ["Game", "Skill", "Standard", "Best"].map((t) => h("th" + (t === "Standard" ? ".std-col" : ""), t)))), h("tbody", rows))) : null,
+    );
+  }
+
   function fmtMin(ms) {
     const m = Math.round(ms / 60000);
     return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${m % 60} m`;
@@ -417,6 +462,7 @@
   function parentsDashboard(app) {
     const ps = store.profiles();
     let sel = store.current()?.id || ps[0]?.id;
+    let skillGrade = null; // grade tab in "Skills by grade"; null = the child's own grade
     const screen = h("div.screen.parents");
     app.append(screen);
     function draw() {
@@ -428,7 +474,7 @@
         h("div.setting", h("div.txt", h("b", label), sub ? h("small", sub) : null), h("select.sel", { "aria-label": label, onchange: (e) => (store.setSetting(key, isNaN(+e.target.value) ? e.target.value : +e.target.value), key === "motion" && BP.applyMotion(), draw()) }, options.map(([v, t]) => h("option", { value: v, selected: String(S[key]) === String(v) }, t))));
 
       const header = h("div.page-head", h("span.emoji", { style: "font-size:56px" }, "👪"), h("div", h("h1", "Parent zone"), h("p", { style: "font-weight:800" }, "Everything is stored only on this device. No accounts, no ads, no tracking.")), h("span.spacer"), h("button.btn.ghost", { onclick: () => BP.go(store.current() ? "/" : "/profiles") }, BP.icon("back"), "Back to games"));
-      const kids = h("div.tabs", ps.map((x) => h("button.tab" + (x.id === sel ? ".on" : ""), { onclick: () => ((sel = x.id), draw()) }, BP.avatar(x, 26), " ", x.name)), h("button.tab", { onclick: () => BP.go("/welcome") }, "➕ Add child"));
+      const kids = h("div.tabs", ps.map((x) => h("button.tab" + (x.id === sel ? ".on" : ""), { onclick: () => ((sel = x.id), (skillGrade = null), draw()) }, BP.avatar(x, 26), " ", x.name)), h("button.tab", { onclick: () => BP.addChild() }, "➕ Add child"));
 
       const parts = [header, kids];
       if (p) {
@@ -450,6 +496,7 @@
           const pct = a ? Math.round((100 * c) / a) : 0;
           return h("div.bar-row", { style: `--w:var(--w-${w.id})` }, h("span", w.emoji, " ", w.name), h("div.bar", h("i", { style: `width:${pct}%` })), h("span", a ? pct + "%" : "–"));
         }))));
+        parts.push(skillsByGrade(p, skillGrade ?? p.grade, (g) => ((skillGrade = g), draw())));
         const rows = BP.games.filter((g) => p.games[g.id]).map((g) => {
           const r = p.games[g.id];
           return h("tr", h("td", g.icon, " ", g.title), h("td", BP.world(g.world).name), h("td", `${BP.currentLevel(g, p)} / ${g.levels.length}`), h("td", r.plays), h("td", r.answered ? Math.round((100 * r.firstTry) / r.answered) + "%" : "–"), h("td", fmtMin(r.ms)));

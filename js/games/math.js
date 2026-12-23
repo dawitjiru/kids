@@ -29,7 +29,26 @@
     const ox = tens * 26 + 16;
     for (let o = 0; o < ones; o++) s += `<rect x="${ox + (o % 3) * 24}" y="${200 - 20 - Math.floor(o / 3) * 24}" width="20" height="20" rx="4" fill="#ff9f1c" stroke="#d97d00" stroke-width="2"/>`;
     const w = ox + 3 * 24;
-    return `<svg viewBox="-4 -4 ${w + 8} 208" style="width:min(${Math.max(180, w * 1.4)}px,92vw);height:auto;max-height:230px">${s}</svg>`;
+    return `<svg viewBox="-4 -4 ${w + 8} 208" style="width:min(${Math.max(180, w * 1.4)}px,100%);height:auto;max-height:230px">${s}</svg>`;
+  }
+  /** Hundreds flats, tens rods and ones cubes, at one scale. */
+  function placeSVG(hund, tens, ones) {
+    const c = 9; // one cube
+    let s = "", x = 0;
+    const grid = (x0, w, hgt) => {
+      let g = "";
+      for (let k = 1; k < 10; k++) {
+        if (w > c) g += `<line x1="${x0 + k * c}" x2="${x0 + k * c}" y1="0" y2="${hgt}" stroke="#1d9b6c" stroke-width="1"/>`;
+        g += `<line x1="${x0}" x2="${x0 + w}" y1="${k * c}" y2="${k * c}" stroke="${w > c ? "#1d9b6c" : "#1c74c4"}" stroke-width="1"/>`;
+      }
+      return g;
+    };
+    for (let k = 0; k < hund; k++, x += 10 * c + 10) s += `<rect x="${x}" width="${10 * c}" height="${10 * c}" rx="3" fill="#3ccf91" stroke="#1d9b6c" stroke-width="2"/>${grid(x, 10 * c, 10 * c)}`;
+    for (let k = 0; k < tens; k++, x += c + 5) s += `<rect x="${x}" width="${c}" height="${10 * c}" rx="2" fill="#3b9cf5" stroke="#1c74c4" stroke-width="2"/>${grid(x, c, 10 * c)}`;
+    x += 6;
+    for (let o = 0; o < ones; o++) s += `<rect x="${x + (o % 3) * (c + 3)}" y="${10 * c - c - Math.floor(o / 3) * (c + 3)}" width="${c}" height="${c}" rx="2" fill="#ff9f1c" stroke="#d97d00" stroke-width="1.5"/>`;
+    const w = x + 3 * (c + 3);
+    return `<svg viewBox="-3 -3 ${w + 6} ${10 * c + 6}" style="width:min(${w * 1.6}px,100%);height:auto;max-height:200px">${s}</svg>`;
   }
 
   BP.registerGame({
@@ -39,10 +58,11 @@
     icon: "🧮",
     how: "Count the things and tap the right number.",
     levels: [
-      { name: "Up to 5", g: 0 },
-      { name: "Up to 10", g: 1 },
-      { name: "Up to 20", g: 2 },
-      { name: "Tens & ones", g: 3 },
+      { name: "Up to 5", g: 0, std: "K.CC.4" },
+      { name: "Up to 10", g: 1, std: "K.CC.5" },
+      { name: "Up to 20", g: 1, std: "K.CC.5" },
+      { name: "Tens & ones", g: 2, std: "1.NBT.2" },
+      { name: "Hundreds, tens & ones", g: 3, std: "2.NBT.1" },
     ],
     play(api) {
       const L = api.level;
@@ -51,7 +71,7 @@
         rounds: 8,
         make() {
           let n;
-          do n = L === 1 ? between(1, 5) : L === 2 ? between(3, 10) : L === 3 ? between(11, 20) : between(12, 99);
+          do n = L === 1 ? between(1, 5) : L === 2 ? between(3, 10) : L === 3 ? between(11, 20) : L === 4 ? between(12, 99) : between(101, 399);
           while (n === last);
           last = n;
           const thing = pick(THINGS);
@@ -59,16 +79,23 @@
           if (L <= 2) visual = h("div.count-box", Array.from({ length: n }, (_, k) => h("span.emoji", { style: `animation-delay:${k * 0.05}s` }, thing)));
           else if (L === 3) {
             const groups = [];
-            for (let k = 0; k < n; k += 5) groups.push(h("div.grp", Array.from({ length: Math.min(5, n - k) }, () => h("span.emoji", { style: "font-size:38px" }, thing))));
+            for (let k = 0; k < n; k += 5) groups.push(h("div.grp", Array.from({ length: Math.min(5, n - k) }, () => h("span.emoji", thing))));
             visual = h("div.count-box", groups);
-          } else visual = frag(`<div class="card" style="display:grid;justify-items:center;gap:8px">${blocksSVG(Math.floor(n / 10), n % 10)}<div class="muted" style="font-weight:800">🟦 = 10 &nbsp; 🟧 = 1</div></div>`);
+          } else if (L === 4) visual = frag(`<div class="card blocks-card">${blocksSVG(Math.floor(n / 10), n % 10)}<div class="muted">🟦 = 10 &nbsp; 🟧 = 1</div></div>`);
+          else visual = frag(`<div class="card blocks-card">${placeSVG(Math.floor(n / 100), Math.floor(n / 10) % 10, n % 10)}<div class="muted">🟩 = 100 &nbsp; 🟦 = 10 &nbsp; 🟧 = 1</div></div>`);
+          const H = Math.floor(n / 100), T = Math.floor(n / 10) % 10, O = n % 10;
+          let choices;
+          if (L === 5) {
+            const near = shuffle([n + 1, n - 1, n + 10, n - 10, n + 100, n - 100, H * 100 + O * 10 + T].filter((x) => x !== n && x > 0));
+            choices = shuffle([n, ...[...new Set(near)].slice(0, 3)]);
+          } else choices = nearby(n, L === 1 ? 3 : 4, L === 4 ? 10 : 3);
           return {
-            prompt: L === 4 ? "How many blocks are there?" : `How many <em>${thing}</em> can you count?`,
-            speak: L === 4 ? "Count the tens and the ones. How many blocks?" : "How many can you count?",
+            prompt: L >= 4 ? "How many blocks are there?" : `How many <em>${thing}</em> can you count?`,
+            speak: L === 5 ? "Count the hundreds, the tens and the ones. How many blocks?" : L === 4 ? "Count the tens and the ones. How many blocks?" : "How many can you count?",
             visual,
-            choices: nearby(n, L === 1 ? 3 : 4, L === 4 ? 10 : 3).map((x) => ({ label: x, value: x })),
+            choices: choices.map((x) => ({ label: x, value: x })),
             answer: n,
-            after: () => BP.say(L === 4 ? `${Math.floor(n / 10)} tens and ${n % 10} ones make ${n}!` : `${n}!`),
+            after: () => BP.say(L === 5 ? `${H} hundreds, ${T} tens and ${O} ones make ${n}!` : L === 4 ? `${T} tens and ${O} ones make ${n}!` : `${n}!`),
           };
         },
       });
@@ -77,13 +104,13 @@
 
   /* ---------- Math Racer ---------- */
   const RACE_LEVELS = [
-    { name: "Add to 5", g: 0, pace: 9 },
-    { name: "Add to 10", g: 1, pace: 8 },
-    { name: "Add & subtract to 10", g: 1, pace: 8 },
-    { name: "Within 20", g: 2, pace: 8 },
-    { name: "Two-digit sums", g: 3, pace: 10 },
-    { name: "Times tables", g: 3, pace: 8 },
-    { name: "Multiply & divide", g: 4, pace: 8 },
+    { name: "Add to 5", g: 1, std: "K.OA.5", pace: 9 },
+    { name: "Add to 10", g: 1, std: "K.OA.2", pace: 8 },
+    { name: "Add & subtract to 10", g: 2, std: "1.OA.6", pace: 8 },
+    { name: "Within 20", g: 2, std: "1.OA.6", pace: 8 },
+    { name: "Two-digit sums", g: 3, std: "2.NBT.5", pace: 10 },
+    { name: "Times tables", g: 4, std: "3.OA.7", pace: 8 },
+    { name: "Multiply & divide", g: 4, std: "3.OA.7", pace: 8 },
   ];
   function makeProblem(L) {
     let a, b, op, ans;
@@ -125,7 +152,7 @@
         rival.style.left = `calc(${theirs}% - ${theirs * 0.5}px)`;
       }, 250);
       api.onCleanup(() => clearInterval(iv));
-      const pics = (n, e) => h("span", { style: "font-size:40px;letter-spacing:2px" }, h("span.emoji", e.repeat(n) || " "));
+      const pics = (n, e) => h("span.pics", h("span.emoji", e.repeat(n) || " "));
       BP.quiz(api, {
         rounds,
         delay: 800,
@@ -172,10 +199,11 @@
     icon: "🐊",
     how: "The hungry crocodile always eats the bigger number! Pick the right sign.",
     levels: [
-      { name: "Which has more?", g: 0 },
-      { name: "Numbers to 20", g: 1 },
-      { name: "Numbers to 100", g: 2 },
-      { name: "Compare sums", g: 3 },
+      { name: "Which has more?", g: 0, std: "K.CC.6" },
+      { name: "Numbers to 20", g: 1, std: "K.CC.7" },
+      { name: "Numbers to 100", g: 2, std: "1.NBT.3" },
+      { name: "Compare sums", g: 2, std: "1.OA.7" },
+      { name: "Numbers to 1,000", g: 3, std: "2.NBT.4" },
     ],
     play(api) {
       const L = api.level;
@@ -207,6 +235,13 @@
             B = z;
             la = `${x}+${y}`;
             lb = `${z}`;
+          } else if (L === 5) {
+            A = between(100, 999);
+            const r = Math.random();
+            // Mostly the same hundreds, so the tens and ones decide.
+            B = r < 0.15 ? A : r < 0.65 ? Math.floor(A / 100) * 100 + between(0, 99) : between(100, 999);
+            la = A;
+            lb = B;
           } else {
             const max = L === 2 ? 20 : 100;
             A = between(0, max);
@@ -274,14 +309,15 @@
     icon: "⏰",
     how: "Read the clock. The short hand shows the hour, the long hand shows the minutes.",
     levels: [
-      { name: "O'clock", g: 1 },
-      { name: "Half past", g: 2 },
-      { name: "Quarter hours", g: 3 },
-      { name: "5 minutes", g: 4 },
+      { name: "O'clock", g: 2, std: "1.MD.3" },
+      { name: "Half past", g: 2, std: "1.MD.3" },
+      { name: "Quarter hours", g: 3, std: "2.MD.7" },
+      { name: "5 minutes", g: 3, std: "2.MD.7" },
+      { name: "To the minute", g: 4, std: "3.MD.1" },
     ],
     play(api) {
       const L = api.level;
-      const mins = [[0], [0, 30], [0, 15, 30, 45], [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55]][L - 1];
+      const mins = [[0], [0, 30], [0, 15, 30, 45], [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55], Array.from({ length: 60 }, (_, k) => k)][L - 1];
       let last = "";
       BP.quiz(api, {
         rounds: 8,
@@ -296,7 +332,7 @@
           while (opts.size < 4) {
             const r = Math.random();
             const h2 = r < 0.4 ? ((hh + between(1, 11) - 1) % 12) + 1 : hh;
-            const m2 = r < 0.4 ? mm : L === 1 ? 0 : pick(mins.length > 1 ? mins : [0, 30]);
+            const m2 = r < 0.4 ? mm : L === 1 ? 0 : L === 5 ? (mm + pick([-5, -3, -2, -1, 1, 2, 3, 5, 10]) + 60) % 60 : pick(mins.length > 1 ? mins : [0, 30]);
             if (L === 1 && h2 === hh) continue;
             opts.add(fmt(h2, m2));
             if (opts.size < 4 && L === 1) opts.add(fmt(((hh + between(1, 11) - 1) % 12) + 1, 0));
