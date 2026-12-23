@@ -60,6 +60,7 @@
       } catch {
         canSave = false;
       }
+      BP.emit?.("saved");
     };
     if (now) run();
     else saveTimer = setTimeout(run, 120);
@@ -212,6 +213,30 @@
       return true;
     },
     exportJSON: () => JSON.stringify(db, null, 2),
+
+    /* ---- parent account (see cloud.js) ---- */
+    /** Which parent account the profiles on this device belong to. */
+    get owner() {
+      return db.owner || null;
+    },
+    /** Replace this device's family with one loaded from the account. */
+    loadFamily(owner, profiles, settings) {
+      const keep = db.owner === owner ? db.current : null;
+      db.owner = owner;
+      db.profiles = profiles;
+      if (settings) db.settings = { ...DEFAULT_SETTINGS, ...settings };
+      db.current = profiles.some((p) => p.id === keep) ? keep : null;
+      save(true);
+    },
+    /** Signing out: nothing of this family stays on the device. */
+    clearAll() {
+      db = { v: 2, profiles: [], current: null, owner: null, settings: { ...DEFAULT_SETTINGS } };
+      save(true);
+    },
+    claim(owner) {
+      db.owner = owner;
+      save(true);
+    },
   };
 
   BP.store = store;

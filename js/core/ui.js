@@ -217,6 +217,8 @@
   }
   function render() {
     const path = location.hash.slice(1) || "/";
+    const redirect = BP.authGuard?.(path.split("?")[0]);
+    if (redirect && redirect !== path) return go(redirect, true);
     if (cleanup) {
       try {
         cleanup();

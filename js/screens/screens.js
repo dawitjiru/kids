@@ -18,8 +18,10 @@
      player is made freely during setup; every later child needs a grown-up. */
   let parentUnlockedAt = 0;
   const grownUpOK = () => Date.now() - parentUnlockedAt < 10 * 60e3;
+  BP.grownUpUnlock = () => (parentUnlockedAt = Date.now());
+  BP.grownUpOK = grownUpOK;
   BP.addChild = () => {
-    if (!store.profiles().length || grownUpOK()) return BP.go("/welcome");
+    if ((!store.profiles().length && !BP.cloud?.user) || grownUpOK()) return BP.go("/welcome");
     BP.gate(() => {
       parentUnlockedAt = Date.now();
       BP.go("/welcome");
@@ -51,7 +53,7 @@
   /* ---------- welcome / onboarding ---------- */
   BP.route("/welcome", (app) => {
     BP.applyTheme("sunny");
-    if (store.profiles().length && !grownUpOK()) {
+    if ((store.profiles().length || BP.cloud?.user) && !grownUpOK()) {
       // Someone reached the sign-up page directly: only a grown-up may add a child.
       const open = () => BP.gate(() => ((parentUnlockedAt = Date.now()), BP.render()), "Grown-ups add players");
       app.append(h("div.screen", h("div.card.gate", h("div", { style: "font-size:64px" }, "🔐"), h("h1", "Ask a grown-up"), h("p.muted", { style: "font-weight:700;margin:8px 0 18px" }, "Only a grown-up can add a new player."), h("button.btn.big", { onclick: open }, "Grown-up: open"), h("p", { style: "margin-top:16px" }, h("button.btn.small.ghost", { onclick: () => BP.go("/profiles") }, "Back")))));
@@ -72,18 +74,19 @@
         input.onkeydown = (e) => {
           if (e.key === "Enter") nextBtn.click();
         };
-        body = h("div.step", h("h2", "👋 What's your name?"), input);
+        body = h("div.step", h("h2", BP.cloud?.user ? "👋 Child's first name" : "👋 What's your name?"), input);
         setTimeout(() => input.focus(), 80);
       } else if (step === 1) {
         body = h("div.step", h("h2", "🎭 Pick your buddy"), h("div.pick-grid",
           store.AVATARS.map((a, k) => h("button.pick" + (k === data.avatar ? ".on" : ""), { "aria-label": "Avatar " + (k + 1), "aria-pressed": String(k === data.avatar), onclick: () => (BP.sfx("pick"), (data.avatar = k), draw()) }, BP.avatar({ avatar: k }, 64))),
         ));
       } else {
-        body = h("div.step", h("h2", "🎒 Which class are you in?"), h("div.grade-grid",
+        body = h("div.step", h("h2", BP.cloud?.user ? "🎒 Which class are they in?" : "🎒 Which class are you in?"), h("div.grade-grid",
           store.GRADES.map((g) => h("button.pick" + (g.id === data.grade ? ".on" : ""), { "aria-pressed": String(g.id === data.grade), onclick: () => (BP.sfx("pick"), (data.grade = g.id), draw()) }, h("span.emoji", g.emoji), h("b", g.name), h("small", g.age))),
         ), h("p.muted", { style: "margin-top:12px;font-weight:700" }, "This sets the starting level. Games still let you pick easier or harder levels."));
       }
       const back = h("button.btn.ghost", { onclick: () => (step ? (step--, draw()) : store.profiles().length ? BP.go("/profiles") : null), style: step || store.profiles().length ? "" : "visibility:hidden" }, "Back");
+      const signOut = BP.cloud?.user && !store.profiles().length && step === 0 ? h("p", { style: "margin-top:14px" }, h("button.btn.small.ghost", { onclick: () => BP.signOutFlow() }, "Sign out")) : null;
       var nextBtn = h("button.btn.good", {
         onclick: () => {
           if (step === 0 && !data.name.trim()) {
@@ -107,11 +110,12 @@
         h("div.logo", BP.mascot(), h("span", "Bright", h("span.b2", "Path"), " Kids")),
         h("p.lead", "Learning games for curious kids · reading · math · science · coding · art"),
         h("div.card", dots, body, h("div.step-actions", back, nextBtn)),
+        signOut,
       );
       wrap.querySelector(".logo .mascot").style.cssText = "width:96px;height:96px";
     };
     draw();
-    BP.say("Hi! I'm Pip. What's your name?");
+    BP.say(BP.cloud?.user ? "Let's add a player!" : "Hi! I'm Pip. What's your name?");
   });
 
   BP.route("/profiles", (app) => {
@@ -384,6 +388,7 @@
   /* ---------- grown-up gate ---------- */
   const NUMW = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"];
   BP.gate = (onPass, title = "Grown-ups only") => {
+    if (BP.cloud?.user) return pinGate(onPass, title);
     const code = Array.from({ length: 3 }, () => BP.between(1, 9));
     let entered = [];
     const boxes = h("div.entered", code.map(() => h("i")));
@@ -411,6 +416,75 @@
       }
     }
   };
+
+  /** Signed-in families: the parent's own PIN instead of number words. */
+  function pinGate(onPass, title) {
+    let entered = "", busy = false;
+    const dots = h("div.entered.pin-dots", [0, 1, 2, 3].map(() => h("i")));
+    const msg = h("p.pin-msg", { role: "status", "aria-live": "polite" });
+    const draw = () => [...dots.children].forEach((b, k) => b.classList.toggle("on", k < entered.length));
+    const s = BP.sheet([
+      h("div", { style: "font-size:56px" }, "🔐"),
+      h("h2", title),
+      h("p.how", { style: "margin-bottom:6px" }, "Enter your parent PIN"),
+      dots,
+      msg,
+      h("div.pad", [1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => h("button", { onclick: () => press(n) }, n)), h("span"), h("button", { onclick: () => press(0) }, 0), h("button", { "aria-label": "Delete", onclick: () => ((entered = entered.slice(0, -1)), draw()) }, "⌫")),
+      h("button.btn.small.ghost", { style: "margin-top:12px", onclick: () => (s.close(), forgotPin(onPass)) }, "Forgot PIN?"),
+    ]);
+    async function press(n) {
+      if (busy || entered.length >= 4) return;
+      BP.sfx("tap");
+      entered += n;
+      draw();
+      if (entered.length < 4) return;
+      busy = true;
+      msg.textContent = "";
+      try {
+        if (await BP.cloud.checkPin(entered)) {
+          BP.grownUpUnlock();
+          s.close();
+          return onPass();
+        }
+        msg.textContent = "That's not the PIN. Try again.";
+      } catch (e) {
+        msg.textContent = e.message;
+      } finally {
+        busy = false;
+      }
+      dots.animate([{ transform: "translateX(-8px)" }, { transform: "translateX(8px)" }, { transform: "none" }], { duration: 300 });
+      setTimeout(() => ((entered = ""), draw()), 350);
+    }
+  }
+  /** Forgot the PIN: the account password lets the parent choose a new one. */
+  function forgotPin(onPass) {
+    const pw = h("input.sel.wide", { type: "password", autocomplete: "current-password", placeholder: "Account password", "aria-label": "Account password" });
+    const msg = h("p.pin-msg", { role: "status" });
+    const go = h("button.btn.good", { onclick: async () => {
+      go.disabled = true;
+      msg.textContent = "";
+      try {
+        await BP.cloud.checkPassword(pw.value);
+        BP.grownUpUnlock();
+        s.close();
+        // After the new PIN: back to where the grown-up was, then carry on.
+        const back = location.hash.slice(1) || "/";
+        BP.afterPin = () => {
+          BP.go(back, true);
+          setTimeout(onPass, 0);
+        };
+        BP.go("/set-pin");
+      } catch (e) {
+        msg.textContent = e.message;
+      }
+      go.disabled = false;
+    } }, "Continue");
+    pw.onkeydown = (e) => {
+      if (e.key === "Enter") go.click();
+    };
+    const s = BP.sheet([h("div", { style: "font-size:56px" }, "🔑"), h("h2", "Choose a new PIN"), h("p.how", `Enter the password for ${BP.cloud.user.email}.`), pw, msg, h("div", { style: "margin-top:14px" }, go)]);
+    setTimeout(() => pw.focus(), 60);
+  }
 
   /* ---------- parents ---------- */
   BP.route("/parents", (app) => {
@@ -473,10 +547,17 @@
       const select = (key, label, sub, options) =>
         h("div.setting", h("div.txt", h("b", label), sub ? h("small", sub) : null), h("select.sel", { "aria-label": label, onchange: (e) => (store.setSetting(key, isNaN(+e.target.value) ? e.target.value : +e.target.value), key === "motion" && BP.applyMotion(), draw()) }, options.map(([v, t]) => h("option", { value: v, selected: String(S[key]) === String(v) }, t))));
 
-      const header = h("div.page-head", h("span.emoji", { style: "font-size:56px" }, "👪"), h("div", h("h1", "Parent zone"), h("p", { style: "font-weight:800" }, "Everything is stored only on this device. No accounts, no ads, no tracking.")), h("span.spacer"), h("button.btn.ghost", { onclick: () => BP.go(store.current() ? "/" : "/profiles") }, BP.icon("back"), "Back to games"));
+      const header = h("div.page-head", h("span.emoji", { style: "font-size:56px" }, "👪"), h("div", h("h1", "Parent zone"), h("p", { style: "font-weight:800" }, BP.cloud?.user ? `Signed in as ${BP.cloud.user.email}. Progress is saved to your account. No ads, no tracking.` : "Everything is stored only on this device. No accounts, no ads, no tracking.")), h("span.spacer"), h("button.btn.ghost", { onclick: () => BP.go(store.current() ? "/" : "/profiles") }, BP.icon("back"), "Back to games"));
       const kids = h("div.tabs", ps.map((x) => h("button.tab" + (x.id === sel ? ".on" : ""), { onclick: () => ((sel = x.id), (skillGrade = null), draw()) }, BP.avatar(x, 26), " ", x.name)), h("button.tab", { onclick: () => BP.addChild() }, "➕ Add child"));
 
       const parts = [header, kids];
+      if (BP.cloud?.user) parts.push(h("div.card.account",
+        h("div", h("h2", "Your account"), h("p.muted", { style: "font-weight:700" }, BP.cloud.user.email, BP.cloud.isAdmin ? " · Super admin" : "")),
+        h("div.row", { style: "flex-wrap:wrap" },
+          BP.cloud.isAdmin ? h("button.btn.small.accent", { onclick: () => BP.go("/admin") }, "🛡️ Manage parents") : null,
+          h("button.btn.small", { onclick: () => ((BP.afterPin = () => BP.go("/parents")), BP.go("/set-pin")) }, "🔐 Change PIN"),
+          h("button.btn.small.ghost", { onclick: () => BP.signOutFlow() }, "Sign out"),
+        )));
       if (p) {
         const days = Object.entries(p.days);
         const weekAgo = Date.now() - 7 * 864e5;

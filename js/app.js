@@ -30,7 +30,13 @@
     window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
   }
 
-  if (!location.hash) history.replaceState(null, "", "#/");
-  BP.render();
-  document.documentElement.classList.add("ready");
+  if (!location.hash) history.replaceState(null, "", location.pathname + location.search + "#/");
+  // Wait for the parent account (if any) before the first screen.
+  const app = document.getElementById("app");
+  if (BP.cloud?.enabled) app.replaceChildren(BP.h("div.screen.loading", BP.mascot(), BP.h("p", "Loading…")));
+  Promise.resolve(BP.cloud?.ready).finally(() => {
+    BP.applyTheme(store.current()?.theme || "sunny");
+    BP.render();
+    document.documentElement.classList.add("ready");
+  });
 })(window.BP);

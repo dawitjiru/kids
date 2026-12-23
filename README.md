@@ -60,4 +60,6 @@ When you change files, bump `CACHE` in `sw.js` so installed copies update.
 
 ## Grown-ups
 
-The first player is made during setup. After that, adding a child (from "Who's playing?" or the parent zone) asks for the grown-up gate, and passing the gate keeps grown-up actions open for 10 minutes.
+With parent accounts switched on (see [supabase/README.md](supabase/README.md)), the app opens on a parent sign-in page. Only emails the super admin has approved can create an account. Each parent sets a 4-digit PIN that opens the parent zone and is needed to add a child. Each child's progress is saved to the parent's account and follows them to any device. Games keep working offline and upload changes when the device is back online.
+
+With accounts switched off (empty `js/core/config.js`), everything stays on the device. The first player is made during setup, and adding more needs the grown-up number gate. In both modes, passing the gate keeps grown-up actions open for 10 minutes.

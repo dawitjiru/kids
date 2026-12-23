@@ -1,9 +1,10 @@
 /* Offline support: network first (so updates show up straight away), with a
    cached copy for when there is no connection. */
-const CACHE = "brightpath-kids-v3";
+const CACHE = "brightpath-kids-v4";
 const CORE = [
   "./", "index.html", "workbook.html", "manifest.webmanifest", "css/app.css",
   "assets/icon.svg", "assets/fonts/fredoka.woff2", "assets/fonts/nunito.woff2",
+  "assets/vendor/supabase-2.121.0.js", "js/core/config.js", "js/core/cloud.js", "js/screens/account.js",
   "js/core/util.js", "js/core/store.js", "js/core/audio.js", "js/core/ui.js", "js/core/engine.js",
   "js/data/content.js", "js/games/letters.js", "js/games/words.js", "js/games/math.js",
   "js/games/science.js", "js/games/coding.js", "js/games/puzzles.js", "js/screens/screens.js", "js/app.js",
