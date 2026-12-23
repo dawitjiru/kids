@@ -57,8 +57,18 @@ their children. From then on they sign in with their email and password.
 - Deleting a whole parent login (not just their access) is done in the Supabase
   dashboard: **Authentication → Users**.
 
-## Email
+## Email (needed before inviting parents)
 
-Supabase's built-in email sender only allows a few emails an hour, across
-invitations and password resets. That's fine for a small group of families. For
-more, add your own SMTP server under **Authentication → Emails → SMTP Settings**.
+Supabase's built-in email sender is only for trying things out. It delivers
+only to the Supabase team's own addresses, and only about 2 emails an hour for
+the whole app. Invitations to real parents need your own sender:
+
+1. **Authentication → Emails → SMTP Settings**: turn on **Enable custom SMTP**.
+   With a Gmail account:
+   - Sender email: the Gmail address. Sender name: `BrightPath Kids`.
+   - Host `smtp.gmail.com`, port `465`, username: the Gmail address.
+   - Password: a Google **app password** (Google Account → Security → 2-Step
+     Verification → App passwords), not the normal Gmail password.
+   Any email service with SMTP (Resend, Brevo, SendGrid and others) works too.
+2. **Authentication → Rate Limits**: raise **Rate limit for sending emails**,
+   for example to 30 an hour.

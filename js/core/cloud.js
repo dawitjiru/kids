@@ -66,7 +66,10 @@
     if (/BP_NOT_APPROVED|Database error saving new user/i.test(m)) return "This email hasn't been invited yet. Ask the BrightPath admin for an invitation.";
     if (/expired|otp_expired|invalid.*(link|token|jwt)|refresh token not found/i.test(m)) return "This link has expired or was already used. Ask the BrightPath admin to send a new invitation.";
     if (/Signups not allowed|signup.*disabled/i.test(m)) return "New accounts are switched off in Supabase (Authentication → Sign In / Providers → Allow new users to sign up).";
-    if (/rate limit|only request this after|security purposes/i.test(m)) return "Supabase can only send a few emails at a time. Please wait a minute and try again.";
+    if (/not authorized|email_address_not_authorized/i.test(m) || err?.code === "email_address_not_authorized") return "Supabase's built-in email sender only delivers to your Supabase team's own addresses. Set up your own email sender (SMTP) in Supabase to invite parents.";
+    const wait = m.match(/after (\d+) seconds?/i);
+    if (wait) return `Please wait ${wait[1]} seconds before sending another email to this address.`;
+    if (/email rate limit|over_email_send_rate_limit/i.test(m) || err?.code === "over_email_send_rate_limit") return "Supabase's built-in email sender has reached its limit (about 2 emails an hour for the whole app). Try again later, or set up your own email sender (SMTP) in Supabase.";
     if (/Invalid login credentials/i.test(m)) return "That email and password don't match.";
     if (/Email not confirmed/i.test(m)) return "Please confirm your email first. Check your inbox for the link.";
     if (/already registered|already been registered/i.test(m)) return "There's already an account for this email. Try signing in.";
@@ -238,7 +241,7 @@
       auth: { flowType: "implicit", persistSession: false, autoRefreshToken: false, detectSessionInUrl: false, storageKey: "brightpath-kids-invite" },
     });
     const { error } = await inviter.auth.signInWithOtp({ email: em, options: { shouldCreateUser: true, emailRedirectTo: base() } });
-    if (error) throw new Error(explain(error));
+    if (error) throw new Error(`${em} is on the invited list, but the invitation email didn't go out. ${explain(error)} Then press Resend invite.`);
   };
   cloud.resetPassword = async (email) => {
     const { error } = await sb.auth.resetPasswordForEmail(email.trim(), { redirectTo: base() });

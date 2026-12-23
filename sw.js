@@ -1,6 +1,6 @@
 /* Offline support: network first (so updates show up straight away), with a
    cached copy for when there is no connection. */
-const CACHE = "brightpath-kids-v7";
+const CACHE = "brightpath-kids-v8";
 const CORE = [
   "./", "index.html", "workbook.html", "manifest.webmanifest", "css/app.css",
   "assets/icon.svg", "assets/fonts/fredoka.woff2", "assets/fonts/nunito.woff2",
