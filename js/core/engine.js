@@ -25,32 +25,32 @@
   BP.gameOn ||= () => true;
   BP.gamesIn = (world) => games.filter((g) => g.world === world && BP.gameOn(g.id));
 
-  /** Recommended level for this child's grade: the first level of the
-      highest grade band at or below theirs (levels run in grade order). */
-  BP.startLevel = (def, p) => {
-    if (def.start) return BP.clamp(def.start(p.grade), 1, def.levels.length);
-    const top = Math.max(-1, ...def.levels.map((L) => L.g ?? 0).filter((g) => g <= p.grade));
-    const i = def.levels.findIndex((L) => (L.g ?? 0) === top);
-    return i < 0 ? 1 : i + 1;
+  /** The levels that match this child's grade, as { lo, hi } level numbers.
+      Levels run in grade order, so a grade's levels sit together. A game with
+      nothing at the child's grade offers the grade just below as review; a game
+      with neither doesn't fit the child (null). Never anything harder.
+      The super admin previews every level. */
+  BP.band = (def, p) => {
+    if (BP.cloud?.isAdmin) return { lo: 1, hi: def.levels.length };
+    const at = (G) => def.levels.map((L, i) => ((L.g ?? 0) === G ? i + 1 : 0)).filter(Boolean);
+    let ns = at(p.grade);
+    if (!ns.length && p.grade > 0) ns = at(p.grade - 1);
+    return ns.length ? { lo: ns[0], hi: ns[ns.length - 1] } : null;
   };
+  /** Does this game have material for this child's grade? */
+  BP.fits = (def, p) => !!BP.band(def, p) && BP.gameOn(def.id);
+  /** The games in a world that fit this child. */
+  BP.gamesFor = (world, p) => BP.gamesIn(world).filter((g) => !!BP.band(g, p));
+  /** First level of the child's grade. */
+  BP.startLevel = (def, p) => BP.band(def, p)?.lo || 1;
   /** "Grade 1" style label for a level, from its grade band. */
   BP.levelGrade = (L) => BP.store.GRADES[BP.clamp(L.g ?? 0, 0, 4)].short;
-  /** Highest level the child may pick. */
-  const gradeMax = (def, p) => {
-    let lv = 1;
-    def.levels.forEach((L, i) => {
-      if ((L.g ?? 0) <= p.grade) lv = i + 1;
-    });
-    return lv;
-  };
-  BP.unlocked = (def, p) => {
-    const g = p.games[def.id];
-    return Math.min(def.levels.length, Math.max(BP.startLevel(def, p), g?.level || 0, gradeMax(def, p)));
-  };
-  /** Level to offer by default: where the child has got to. */
+  /** Highest level the child may pick: the top of their grade's levels. */
+  BP.unlocked = (def, p) => BP.band(def, p)?.hi || 1;
+  /** Level to offer by default: where the child has got to, inside their grade. */
   BP.currentLevel = (def, p) => {
-    const g = p.games[def.id];
-    return Math.min(def.levels.length, Math.max(BP.startLevel(def, p), g?.level || 0));
+    const b = BP.band(def, p) || { lo: 1, hi: def.levels.length };
+    return BP.clamp(p.games[def.id]?.level || b.lo, b.lo, b.hi);
   };
 
   const PRAISE = ["Great job!", "You got it!", "Awesome!", "Super!", "Brilliant!", "Way to go!", "Fantastic!", "Yes! Well done!", "Wow, smart thinking!", "Perfect!"];
@@ -64,14 +64,17 @@
     const p = store.current();
     if (!def || !p) return;
     if (!BP.gameOn(def.id)) return BP.toast("This game is switched off for now.", "⏸️");
+    const band = BP.band(def, p);
+    if (!band) return BP.toast("This game is for a different grade.", "🎒");
     let chosen = BP.currentLevel(def, p);
-    const unl = BP.unlocked(def, p);
+    const unl = band.hi;
     const g = p.games[def.id];
     const chips = h("div.levels");
     const draw = () => {
       chips.replaceChildren(
         ...def.levels.map((L, i) => {
           const n = i + 1;
+          if (n < band.lo || n > band.hi) return null;
           const locked = n > unl;
           return h(
             "button.level-chip" + (n === chosen ? ".on" : "") + (locked ? ".locked" : ""),
@@ -99,7 +102,7 @@
         h("div.gicon.emoji", def.icon),
         h("h2", def.title),
         h("p.how", def.how),
-        def.levels.length > 1 ? chips : null,
+        band.hi > band.lo ? chips : null,
         play,
       ],
       { world: def.world, onClose: () => BP.hush() },
@@ -111,9 +114,13 @@
   BP.route("/play/:id/:level", (app, id, levelStr) => {
     const def = BP.game(id);
     const p = store.current();
-    if (!def || !p || !BP.gameOn(def.id)) return BP.go("/", true);
+    const band = def && p && BP.band(def, p);
+    if (!def || !p || !BP.gameOn(def.id) || !band) return BP.go("/", true);
     if (BP.onBreak && BP.onBreak()) return;
-    const level = BP.clamp(parseInt(levelStr, 10) || 1, 1, def.levels.length);
+    // Only the levels that match the child's grade, even from a typed address.
+    const asked = parseInt(levelStr, 10) || band.lo;
+    if (asked < band.lo || asked > band.hi) return BP.go(`/play/${def.id}/${BP.clamp(asked, band.lo, band.hi)}`, true);
+    const level = asked;
     const world = BP.world(def.world);
     const cleanups = [];
     const timers = new Set();
@@ -216,12 +223,11 @@
         const acc = total ? firstTry / total : 1;
         const s = stars ?? (acc >= 0.9 ? 3 : acc >= 0.65 ? 2 : 1);
         const ms = Date.now() - t0;
-        const before = BP.unlocked(def, p);
-        const res = store.record(p, { gameId: def.id, level, stars: s, firstTry, total, ms, maxLevel: def.levels.length, unlockAt: def.unlockAt || 2 });
+        const res = store.record(p, { gameId: def.id, level, stars: s, firstTry, total, ms, maxLevel: band.hi, unlockAt: def.unlockAt || 2 });
         cleanups.forEach((f) => { try { f(); } catch {} });
         cleanups.length = 0;
-        res.unlockedNew = BP.unlocked(def, p) > before;
-        res.canAdvance = level < def.levels.length && s >= (def.unlockAt || 2);
+        res.unlockedNew = !!res.levelUp && level < band.hi;
+        res.canAdvance = level < band.hi && s >= (def.unlockAt || 2);
         results(root, { def, level, stars: s, res, firstTry, total, p });
       },
     };

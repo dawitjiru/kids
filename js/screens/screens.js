@@ -94,7 +94,7 @@
       } else {
         body = h("div.step", h("h2", BP.cloud?.user ? "🎒 Which class are they in?" : "🎒 Which class are you in?"), h("div.grade-grid",
           store.GRADES.map((g) => h("button.pick" + (g.id === data.grade ? ".on" : ""), { "aria-pressed": String(g.id === data.grade), onclick: () => (BP.sfx("pick"), (data.grade = g.id), draw()) }, h("span.emoji", g.emoji), h("b", g.name), h("small", g.age))),
-        ), h("p.muted", { style: "margin-top:12px;font-weight:700" }, "This sets the starting level. Games still let you pick easier or harder levels."));
+        ), h("p.muted", { style: "margin-top:12px;font-weight:700" }, "Every game shows the levels for this class only. A grown-up can change it in the parent zone."));
       }
       const back = h("button.btn.ghost", { onclick: () => (step ? (step--, draw()) : store.profiles().length ? BP.go("/profiles") : null), style: step || store.profiles().length ? "" : "visibility:hidden" }, "Back");
       const signOut = BP.cloud?.user && !store.profiles().length && step === 0 ? h("p", { style: "margin-top:14px" }, h("button.btn.small.ghost", { onclick: () => BP.signOutFlow() }, "Sign out")) : null;
@@ -163,7 +163,7 @@
   }
   function questFor(p) {
     const r = seeded(p.id + BP.today());
-    const ok = BP.games.filter((g) => (g.levels[0].g ?? 0) <= p.grade && BP.gameOn(g.id));
+    const ok = BP.games.filter((g) => BP.fits(g, p));
     const worlds = BP.WORLDS.map((w) => w.id).sort(() => r() - 0.5);
     const picks = [];
     for (const w of worlds) {
@@ -186,8 +186,9 @@
     const hello = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
     const tip = done >= 3 ? "You finished today's quest! Free play time!" : `Let's do today's quest: ${3 - done} game${3 - done === 1 ? "" : "s"} to go!`;
 
-    const worlds = h("div.worlds", BP.WORLDS.map((w, k) => {
-      const gs = BP.gamesIn(w.id);
+    // Only worlds and games with material for this child's grade.
+    const worlds = h("div.worlds", BP.WORLDS.filter((w) => BP.gamesFor(w.id, p).length).map((w, k) => {
+      const gs = BP.gamesFor(w.id, p);
       const stars = gs.reduce((n, g) => n + store.gameStars(p, g.id), 0);
       return h(
         "button.world-card" + (w.id === "art" ? ".art-world" : ""),
@@ -273,7 +274,8 @@
     const w = BP.world(id);
     if (!w) return BP.go("/", true);
     BP.applyTheme(p.theme);
-    const games = BP.gamesIn(id).slice().sort((a, b) => (a.levels[0].g ?? 0) - (b.levels[0].g ?? 0));
+    const games = BP.gamesFor(id, p);
+    if (!games.length) return BP.go("/", true);
     app.append(
       h("div.screen", { style: `--w:var(--w-${id});--wd:var(--w-${id}-d)` },
         hud(p),
@@ -285,12 +287,12 @@
         h("div.games", games.map((g, k) => {
           const rec = p.games[g.id];
           const lv = BP.currentLevel(g, p);
-          const tooHard = (g.levels[0].g ?? 0) > p.grade;
+          const band = BP.band(g, p);
           return h(
             "button.game-tile",
             { style: `animation:pop-in .5s ${k * 0.06}s both`, onclick: () => (BP.sfx("pick"), BP.openGame(g.id)), "aria-label": `${g.title}. ${g.how}` },
-            !rec ? h("span.ribbon", tooHard ? "Challenge" : "New!") : null,
-            g.levels.length > 1 ? h("span.lvl", `Lv ${lv}/${g.levels.length}`) : null,
+            !rec ? h("span.ribbon", "New!") : null,
+            band.hi > band.lo ? h("span.lvl", `Lv ${lv - band.lo + 1}/${band.hi - band.lo + 1}`) : null,
             h("span.gicon.emoji", g.icon),
             h("h3", g.title),
             h("p", g.how),
@@ -607,7 +609,7 @@
         })))));
         parts.push(h("div.card", h("h2", `${p.name}'s profile`), h("div.settings",
           h("div.setting", h("div.txt", h("b", "Name")), h("input.sel", { value: p.name, maxlength: 18, onchange: (e) => (store.update(p.id, { name: e.target.value.trim() || p.name }), draw()) })),
-          h("div.setting", h("div.txt", h("b", "Class / grade"), h("small", "Sets the starting level of each game.")), h("select.sel", { onchange: (e) => (store.update(p.id, { grade: +e.target.value }), draw()) }, store.GRADES.map((g) => h("option", { value: g.id, selected: g.id === p.grade }, `${g.name} (${g.age})`)))),
+          h("div.setting", h("div.txt", h("b", "Class / grade"), h("small", "Games and levels match this grade. Where a game has nothing for it, the grade just below is used as review.")), h("select.sel", { onchange: (e) => (store.update(p.id, { grade: +e.target.value }), draw()) }, store.GRADES.map((g) => h("option", { value: g.id, selected: g.id === p.grade }, `${g.name} (${g.age})`)))),
           h("div.setting", h("div.txt", h("b", "Reset progress"), h("small", "Clears stars, coins, stickers and history for this child.")), h("button.btn.small.ghost", { onclick: () => confirmThen(`Reset all of ${p.name}'s progress?`, () => (store.resetProgress(p.id), draw())) }, "Reset")),
           h("div.setting", h("div.txt", h("b", "Remove child"), h("small", "Deletes this profile from this device.")), h("button.btn.small", { style: "--b:var(--bad);--bd:var(--bad-d)", onclick: () => confirmThen(`Remove ${p.name} from this device?`, () => { store.remove(p.id); sel = store.profiles()[0]?.id; if (!sel) BP.go("/welcome"); else draw(); }) }, "Remove")),
         )));

@@ -257,12 +257,14 @@
       }
       function chooseLevel() {
         const unl = BP.unlocked(api.def, api.profile);
+        const band = BP.band(api.def, api.profile);
         const g = api.profile.games[api.def.id];
         const s = BP.sheet([
           h("h2", "Pick a puzzle"),
           h("div.level-grid", { style: "margin-top:16px" },
             PUZZLES.map((p, i) => {
               const n = i + 1, locked = n > unl;
+              if (n < band.lo || n > band.hi) return null;
               return h("button.level-chip" + (n === api.level ? ".on" : "") + (locked ? ".locked" : ""), {
                 disabled: locked,
                 "aria-label": `Puzzle ${n} ${p.name}`,

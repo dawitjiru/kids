@@ -18,7 +18,7 @@ Learning games for ages 3–9: phonics, reading, spelling, grammar, math, scienc
 | 🤖 Robot Bay | Robo Path (15 coding puzzles: sequences, then loops) · Pattern Machine |
 | 🎨 Puzzle Park | Memory Match · Shapes & Colors · Paint Studio |
 
-Every game has graded levels. The child's class sets the starting level, and getting 2 or more stars opens the next one. Pip, the mascot, reads every instruction aloud using the browser's speech voices, so children who can't read yet can still play.
+Every game has graded levels, and a child only gets the levels for their class, which a grown-up sets. Where a game has nothing for that class, it offers the class just below as review; games with neither are hidden, and nothing harder is ever shown. Getting 2 or more stars moves the child to the next level of their class. Pip, the mascot, reads every instruction aloud using the browser's speech voices, so children who can't read yet can still play.
 
 ## Project layout
 
@@ -42,8 +42,8 @@ BP.registerGame({
   id: "my-game", world: "math", title: "My Game", icon: "🎯",
   how: "One sentence Pip reads aloud.",
   // g = grade the level teaches (0 Pre-K, 1 K, 2 Grade 1, 3 Grade 2, 4 Grade 3),
-  // std = its standard code. Keep levels in grade order: a child starts at the
-  // first level of their grade, and the parent zone lists skills by grade.
+  // std = its standard code. Keep levels in grade order: a child gets only the
+  // levels of their grade (or the grade below), and the parent zone lists skills by grade.
   levels: [{ name: "Add to 10", g: 1, std: "K.OA.2" }, { name: "Within 20", g: 2, std: "1.OA.6" }],
   play(api) {
     BP.quiz(api, {
@@ -62,4 +62,4 @@ When you change files, bump `CACHE` in `sw.js` so installed copies update.
 
 With parent accounts switched on (see [supabase/README.md](supabase/README.md)), the app opens on a parent sign-in page. Only emails the super admin has approved can create an account. Each parent sets a 4-digit PIN that opens the parent zone and is needed to add a child. Each child's progress is saved to the parent's account and follows them to any device. Games keep working offline and upload changes when the device is back online.
 
-With accounts switched off (empty `js/core/config.js`), everything stays on the device. The first player is made during setup, and adding more needs the grown-up number gate. In both modes, passing the gate keeps grown-up actions open for 10 minutes.
+With accounts switched off (empty `js/core/config.js`), everything stays on the device. The first player is made during setup, and adding more needs the grown-up number gate. In both modes, grown-up screens lock again as soon as they're left, so every visit needs the gate or PIN.
