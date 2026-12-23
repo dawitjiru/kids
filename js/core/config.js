@@ -4,7 +4,7 @@
    Leave them empty to run without accounts (everything stays on the device). */
 window.BP = window.BP || {};
 BP.CONFIG = {
-  supabaseUrl: "",
-  supabaseKey: "",
+  supabaseUrl: "https://gkvppjtflohapeoblfuj.supabase.co",
+  supabaseKey: "sb_publishable_dsYi_wlAuewqs8ynUsn-Gg_znaLk2ql",
   superAdmin: "dawit.jiru@gmail.com",
 };
