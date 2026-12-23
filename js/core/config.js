@@ -6,5 +6,5 @@ window.BP = window.BP || {};
 BP.CONFIG = {
   supabaseUrl: "",
   supabaseKey: "",
-  superAdmin: "jirudawit@gmail.com",
+  superAdmin: "dawit.jiru@gmail.com",
 };

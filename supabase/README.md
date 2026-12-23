@@ -19,7 +19,7 @@ rule below applies to the whole project.
    database rules decide what each parent can see. Never put the
    `service_role` key in the app.
 6. Publish, then open the site and choose **New parent? Create an account** with
-   the super admin email (`jirudawit@gmail.com`). Confirm the email, sign in and
+   the super admin email (`dawit.jiru@gmail.com`). Confirm the email, sign in and
    choose a PIN.
 
 ## How access works

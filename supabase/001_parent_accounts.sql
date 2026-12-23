@@ -16,7 +16,7 @@ create table if not exists public.app_admins (
   email extensions.citext primary key,
   added_at timestamptz not null default now()
 );
-insert into public.app_admins (email) values ('jirudawit@gmail.com') on conflict do nothing;
+insert into public.app_admins (email) values ('dawit.jiru@gmail.com') on conflict do nothing;
 
 create table if not exists public.approved_parents (
   email extensions.citext primary key check (email ~ '^[^@\s]+@[^@\s]+\.[^@\s]+$'),
